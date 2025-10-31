@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Simple - Mon Miam Miam</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        .warning { border-left: 4px solid #ff9800; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #45a049; }
+        .result { background: #f9f9f9; padding: 10px; border-radius: 4px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test Simple - Mon Miam Miam</h1>
+    
+    <div class="test">
+        <h3>1. Test de Connexion Backend</h3>
+        <button onclick="testBackend()">Tester Backend</button>
+        <div id="backendResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>2. Test d'Authentification</h3>
+        <button onclick="testAuth()">Tester Auth</button>
+        <div id="authResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>3. Test Frontend React</h3>
+        <button onclick="testFrontend()">Tester Frontend</button>
+        <div id="frontendResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>4. Test Complet</h3>
+        <button onclick="runAllTests()">Lancer Tous les Tests</button>
+        <div id="allResults" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const FRONTEND_URL = 'http://localhost:3000';
+
+        async function testBackend() {
+            const resultDiv = document.getElementById('backendResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/menus`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Backend OK!\nPlats disponibles: ${data.length}\nPremier plat: ${data[0]?.name || 'Aucun'}`;
+                    resultDiv.parentElement.className = 'test success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Backend: ${response.status} ${response.statusText}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur de connexion: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testAuth() {
+            const resultDiv = document.getElementById('authResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Auth OK!\nUtilisateur: ${data.user.name}\nRôle: ${data.user.role}\nToken: ${data.token ? 'Présent' : 'Manquant'}`;
+                    resultDiv.parentElement.className = 'test success';
+                } else {
+                    const error = await response.json();
+                    resultDiv.innerHTML = `❌ Erreur Auth: ${error.message || response.statusText}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testFrontend() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(FRONTEND_URL);
+                if (response.ok) {
+                    const html = await response.text();
+                    if (html.includes('react') || html.includes('React')) {
+                        resultDiv.innerHTML = `✅ Frontend OK!\nReact détecté\nTaille: ${html.length} caractères`;
+                        resultDiv.parentElement.className = 'test success';
+                    } else {
+                        resultDiv.innerHTML = `⚠️ Frontend accessible mais React non détecté\nTaille: ${html.length} caractères`;
+                        resultDiv.parentElement.className = 'test warning';
+                    }
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Frontend: ${response.status}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function runAllTests() {
+            const resultDiv = document.getElementById('allResults');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Lancement de tous les tests...\n\n';
+
+            // Test Backend
+            resultDiv.innerHTML += '1. Test Backend...\n';
+            await testBackend();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Test Auth
+            resultDiv.innerHTML += '\n2. Test Auth...\n';
+            await testAuth();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Test Frontend
+            resultDiv.innerHTML += '\n3. Test Frontend...\n';
+            await testFrontend();
+
+            resultDiv.innerHTML += '\n✅ Tests terminés !';
+        }
+
+        // Test automatique au chargement
+        window.onload = function() {
+            console.log('🔧 Test Simple chargé');
+            console.log('Backend:', API_BASE);
+            console.log('Frontend:', FRONTEND_URL);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# Version de développement avec hot-reload
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: mon-miam-miam-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mon_miam_miam
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - mon-miam-miam-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: mon-miam-miam-backend-dev
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+      - ./storage:/var/www/html/storage
+      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+    depends_on:
+      - postgres
+    networks:
+      - mon-miam-miam-network
+    environment:
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=mon_miam_miam
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - APP_URL=http://localhost:8000
+      - APP_ENV=local
+      - APP_DEBUG=true
+
+  nginx:
+    image: nginx:alpine
+    container_name: mon-miam-miam-nginx-dev
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+    networks:
+      - mon-miam-miam-network
+
+  frontend:
+    build:
+      context: ./projet2/projet2
+      dockerfile: Dockerfile
+    container_name: mon-miam-miam-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./projet2/projet2:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - mon-miam-miam-network
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+
+volumes:
+  postgres_data_dev:
+    driver: local
+
+networks:
+  mon-miam-miam-network:
+    driver: bridge
+

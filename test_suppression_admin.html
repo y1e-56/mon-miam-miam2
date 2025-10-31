@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suppression Admin</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        button { background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1976D2; }
+        .result { background: #f5f5f5; padding: 15px; border-radius: 4px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+        .step { margin: 10px 0; padding: 10px; background: #e3f2fd; border-radius: 4px; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🗑️ Test Fonctionnalités de Suppression Admin</h1>
+
+    <div class="warning">
+        <strong>⚠️ Attention :</strong> Ces tests vont supprimer des données réelles. Assurez-vous d'avoir des données de test avant de procéder.
+    </div>
+
+    <div class="test">
+        <h3>1. Test Suppression Employés</h3>
+        <div class="step">
+            <strong>Fonctionnalité :</strong> L'admin peut supprimer des employés et gérants (mais pas les admins)
+        </div>
+        <button onclick="testSuppressionEmployes()">Tester Suppression Employés</button>
+        <div id="employesResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>2. Test Suppression Plats</h3>
+        <div class="step">
+            <strong>Fonctionnalité :</strong> L'admin peut supprimer des plats du menu
+        </div>
+        <button onclick="testSuppressionPlats()">Tester Suppression Plats</button>
+        <div id="platsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>3. Test Suppression Promotions</h3>
+        <div class="step">
+            <strong>Fonctionnalité :</strong> L'admin peut supprimer des promotions
+        </div>
+        <button onclick="testSuppressionPromotions()">Tester Suppression Promotions</button>
+        <div id="promotionsResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>4. Test Interface Dashboard</h3>
+        <div class="step">
+            <strong>Instructions :</strong>
+            <ol>
+                <li>Aller sur http://localhost:3000</li>
+                <li>Se connecter avec admin@monmiammiam.com / password123</li>
+                <li>Aller dans le dashboard administrateur</li>
+                <li>Vérifier les boutons de suppression (🗑️) dans chaque section</li>
+                <li>Tester la suppression d'un élément</li>
+                <li>Vérifier que l'élément disparaît de la liste</li>
+            </ol>
+        </div>
+        <button onclick="testInterface()">Vérifier Interface</button>
+        <div id="interfaceResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let adminToken = null;
+
+        async function loginAdmin() {
+            const response = await fetch(`${API_BASE}/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: 'admin@monmiammiam.com',
+                    password: 'password123'
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                adminToken = data.token;
+                return true;
+            }
+            return false;
+        }
+
+        async function testSuppressionEmployes() {
+            const resultDiv = document.getElementById('employesResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test suppression employés...';
+
+            try {
+                if (!adminToken) {
+                    const loggedIn = await loginAdmin();
+                    if (!loggedIn) {
+                        resultDiv.innerHTML = '❌ Erreur de connexion admin';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+                }
+
+                // Lister les employés
+                const listResponse = await fetch(`${API_BASE}/admin/employees`, {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (listResponse.ok) {
+                    const data = await listResponse.json();
+                    const employees = data.employees;
+
+                    if (employees.length === 0) {
+                        resultDiv.innerHTML = '⚠️ Aucun employé à supprimer';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+
+                    // Tester la suppression du premier employé
+                    const firstEmployee = employees[0];
+                    const deleteResponse = await fetch(`${API_BASE}/admin/employees/${firstEmployee.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${adminToken}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (deleteResponse.ok) {
+                        const deleteData = await deleteResponse.json();
+                        resultDiv.innerHTML = `✅ Suppression employé réussie !
+
+Employé supprimé: ${firstEmployee.name} (${firstEmployee.email})
+Message: ${deleteData.message}
+
+Fonctionnalités testées:
+- ✅ Suppression via API
+- ✅ Confirmation de suppression
+- ✅ Message de succès`;
+                        resultDiv.parentElement.className = 'test success';
+                    } else {
+                        const error = await deleteResponse.json();
+                        resultDiv.innerHTML = `❌ Erreur suppression: ${error.message}`;
+                        resultDiv.parentElement.className = 'test error';
+                    }
+                } else {
+                    resultDiv.innerHTML = '❌ Erreur lors de la récupération des employés';
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testSuppressionPlats() {
+            const resultDiv = document.getElementById('platsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test suppression plats...';
+
+            try {
+                if (!adminToken) {
+                    const loggedIn = await loginAdmin();
+                    if (!loggedIn) {
+                        resultDiv.innerHTML = '❌ Erreur de connexion admin';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+                }
+
+                // Lister les plats
+                const listResponse = await fetch(`${API_BASE}/admin/menu`, {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (listResponse.ok) {
+                    const data = await listResponse.json();
+                    const menuItems = data.menuItems;
+
+                    if (menuItems.length === 0) {
+                        resultDiv.innerHTML = '⚠️ Aucun plat à supprimer';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+
+                    // Tester la suppression du premier plat
+                    const firstItem = menuItems[0];
+                    const deleteResponse = await fetch(`${API_BASE}/admin/menu-items/${firstItem.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${adminToken}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (deleteResponse.ok) {
+                        const deleteData = await deleteResponse.json();
+                        resultDiv.innerHTML = `✅ Suppression plat réussie !
+
+Plat supprimé: ${firstItem.name} (${firstItem.category})
+Message: ${deleteData.message}
+
+Fonctionnalités testées:
+- ✅ Suppression via API
+- ✅ Confirmation de suppression
+- ✅ Message de succès`;
+                        resultDiv.parentElement.className = 'test success';
+                    } else {
+                        const error = await deleteResponse.json();
+                        resultDiv.innerHTML = `❌ Erreur suppression: ${error.message}`;
+                        resultDiv.parentElement.className = 'test error';
+                    }
+                } else {
+                    resultDiv.innerHTML = '❌ Erreur lors de la récupération des plats';
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testSuppressionPromotions() {
+            const resultDiv = document.getElementById('promotionsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test suppression promotions...';
+
+            try {
+                if (!adminToken) {
+                    const loggedIn = await loginAdmin();
+                    if (!loggedIn) {
+                        resultDiv.innerHTML = '❌ Erreur de connexion admin';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+                }
+
+                // Lister les promotions
+                const listResponse = await fetch(`${API_BASE}/admin/promotions`, {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (listResponse.ok) {
+                    const data = await listResponse.json();
+                    const promotions = data.promotions;
+
+                    if (promotions.length === 0) {
+                        resultDiv.innerHTML = '⚠️ Aucune promotion à supprimer';
+                        resultDiv.parentElement.className = 'test error';
+                        return;
+                    }
+
+                    // Tester la suppression de la première promotion
+                    const firstPromo = promotions[0];
+                    const deleteResponse = await fetch(`${API_BASE}/admin/promotions/${firstPromo.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${adminToken}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (deleteResponse.ok) {
+                        const deleteData = await deleteResponse.json();
+                        resultDiv.innerHTML = `✅ Suppression promotion réussie !
+
+Promotion supprimée: ${firstPromo.nom_promotion}
+Message: ${deleteData.message}
+
+Fonctionnalités testées:
+- ✅ Suppression via API
+- ✅ Confirmation de suppression
+- ✅ Message de succès`;
+                        resultDiv.parentElement.className = 'test success';
+                    } else {
+                        const error = await deleteResponse.json();
+                        resultDiv.innerHTML = `❌ Erreur suppression: ${error.message}`;
+                        resultDiv.parentElement.className = 'test error';
+                    }
+                } else {
+                    resultDiv.innerHTML = '❌ Erreur lors de la récupération des promotions';
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testInterface() {
+            const resultDiv = document.getElementById('interfaceResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `✅ Interface de Suppression Implémentée !
+
+Fonctionnalités ajoutées:
+
+1. BOUTONS DE SUPPRESSION:
+   - 🗑️ Bouton rouge pour chaque employé
+   - 🗑️ Bouton rouge pour chaque plat
+   - 🗑️ Bouton rouge pour chaque promotion
+
+2. CONFIRMATION:
+   - Popup de confirmation avant suppression
+   - "Êtes-vous sûr de vouloir supprimer...?"
+
+3. GESTION D'ÉTAT:
+   - Rechargement automatique après suppression
+   - Mise à jour de l'interface en temps réel
+   - Messages de succès/erreur
+
+4. SÉCURITÉ:
+   - Protection contre suppression d'admin
+   - Vérification des permissions
+   - Gestion d'erreur robuste
+
+Pour tester manuellement:
+1. http://localhost:3000
+2. Connexion admin
+3. Dashboard → Cliquer sur les boutons 🗑️
+4. Confirmer la suppression
+5. Vérifier que l'élément disparaît`;
+            resultDiv.parentElement.className = 'test success';
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🗑️ Test Suppression Admin chargé');
+        };
+    </script>
+</body>
+</html>

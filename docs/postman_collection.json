@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Mon Miam Miam API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection for main API endpoints (use {{baseUrl}} variable)"
+  },
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"name\": \"Test\",\n  \"email\": \"test@example.com\",\n  \"password\": \"secret\"\n}"},
+        "url": {"raw": "{{baseUrl}}/api/register", "host": ["{{baseUrl}}"], "path": ["api","register"]}
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {"mode":"raw","raw":"{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret\"\n}"},
+        "url": {"raw": "{{baseUrl}}/api/login","host":["{{baseUrl}}"],"path":["api","login"]}
+      }
+    },
+    {
+      "name": "Menu - List",
+      "request": {"method":"GET","url":{"raw":"{{baseUrl}}/api/menu","host":["{{baseUrl}}"],"path":["api","menu"]}}
+    },
+    {
+      "name": "Orders - Place order",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"raw","raw":"{\n  \"promo_code\": null\n}"},"url":{"raw":"{{baseUrl}}/api/orders","host":["{{baseUrl}}"],"path":["api","orders"]}}
+    },
+    {
+      "name": "Payments - Create",
+      "request": {"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"order_id\": 1,\n  \"amount\": 1000,\n  \"payment_method\": \"card\"\n}"},"url":{"raw":"{{baseUrl}}/api/payments","host":["{{baseUrl}}"],"path":["api","payments"]}}
+    },
+    {
+      "name": "Payments - Webhook (simulate)",
+      "request": {"method":"POST","header":[{"key":"X-PAYMENT-TOKEN","value":"{{payment_webhook_token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"order_id\": 1,\n  \"amount\": 1000,\n  \"status\": \"success\",\n  \"provider_reference\": \"WBREF123\"\n}"},"url":{"raw":"{{baseUrl}}/api/payments/webhook","host":["{{baseUrl}}"],"path":["api","payments","webhook"]}}
+    }
+  ],
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:8000"},
+    {"key":"token","value":""},
+    {"key":"payment_webhook_token","value":"test_webhook_token"}
+  ]
+}

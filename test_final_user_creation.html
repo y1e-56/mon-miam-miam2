@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Final - Création d'Utilisateurs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .user-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .role-employee { background: #e3f2fd; color: #1976d2; }
+        .role-gerant { background: #f3e5f5; color: #7b1fa2; }
+        .role-admin { background: #ffebee; color: #c62828; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Test Final - Création d'Utilisateurs par l'Administrateur</h1>
+        <p class="info">Vérification que l'administrateur peut créer des employés et des gérants qui peuvent se connecter</p>
+
+        <div class="test-section">
+            <h3>1️⃣ Connexion Administrateur</h3>
+            <button class="btn" onclick="testAdminLogin()">Tester Connexion Admin</button>
+            <div id="adminResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2️⃣ Création d'Utilisateurs</h3>
+            <button class="btn btn-success" onclick="createEmployee()">Créer Employé</button>
+            <button class="btn btn-success" onclick="createGerant()">Créer Gérant</button>
+            <div id="creationResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3️⃣ Liste des Utilisateurs</h3>
+            <button class="btn" onclick="listUsers()">Afficher Utilisateurs</button>
+            <div id="usersList" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4️⃣ Test de Connexion des Nouveaux Utilisateurs</h3>
+            <button class="btn" onclick="testNewUsersLogin()">Tester Connexions</button>
+            <div id="loginTestResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5️⃣ Test Frontend - Dashboard Access</h3>
+            <button class="btn" onclick="testDashboardAccess()">Tester Accès Dashboards</button>
+            <div id="dashboardResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let adminToken = '';
+        let createdUsers = [];
+
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('adminResult');
+            resultDiv.innerHTML = '⏳ Connexion en cours...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    adminToken = data.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Admin connecté avec succès</div>
+                        <div>Nom: ${data.user.name}</div>
+                        <div>Email: ${data.user.email}</div>
+                        <div>Rôle: ${data.user.role}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function createEmployee() {
+            const resultDiv = document.getElementById('creationResult');
+            resultDiv.innerHTML = '⏳ Création employé en cours...';
+
+            try {
+                const employeeData = {
+                    name: 'Employé Frontend Test',
+                    email: 'employe.frontend@monmiammiam.com',
+                    password: 'password123',
+                    password_confirmation: 'password123',
+                    role: 'employee',
+                    phone: '+237123456789'
+                };
+
+                const response = await fetch('http://localhost:8000/api/admin/employees', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(employeeData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    createdUsers.push(data.employee);
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Employé créé avec succès</div>
+                        <div>Nom: ${data.employee.name}</div>
+                        <div>Email: ${data.employee.email}</div>
+                        <div>Rôle: ${data.employee.role}</div>
+                        <div>ID: ${data.employee.id}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Création échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function createGerant() {
+            const resultDiv = document.getElementById('creationResult');
+            resultDiv.innerHTML = '⏳ Création gérant en cours...';
+
+            try {
+                const gerantData = {
+                    name: 'Gérant Frontend Test',
+                    email: 'gerant.frontend@monmiammiam.com',
+                    password: 'password123',
+                    password_confirmation: 'password123',
+                    role: 'gerant',
+                    phone: '+237987654321'
+                };
+
+                const response = await fetch('http://localhost:8000/api/admin/employees', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(gerantData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    createdUsers.push(data.employee);
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Gérant créé avec succès</div>
+                        <div>Nom: ${data.employee.name}</div>
+                        <div>Email: ${data.employee.email}</div>
+                        <div>Rôle: ${data.employee.role}</div>
+                        <div>ID: ${data.employee.id}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Création échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function listUsers() {
+            const resultDiv = document.getElementById('usersList');
+            resultDiv.innerHTML = '⏳ Chargement des utilisateurs...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/employees', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.employees) {
+                    let html = '<h4>Utilisateurs trouvés:</h4>';
+                    data.employees.forEach(user => {
+                        const roleClass = `role-${user.role}`;
+                        html += `
+                            <div class="user-card">
+                                <div><strong>${user.name}</strong></div>
+                                <div>Email: ${user.email}</div>
+                                <div>Rôle: <span class="role-badge ${roleClass}">${user.role}</span></div>
+                                <div>ID: ${user.id}</div>
+                                <div>Créé: ${new Date(user.created_at).toLocaleString()}</div>
+                            </div>
+                        `;
+                    });
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Aucun utilisateur trouvé</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testNewUsersLogin() {
+            const resultDiv = document.getElementById('loginTestResult');
+            resultDiv.innerHTML = '⏳ Test des connexions...';
+
+            const testAccounts = [
+                'employe.frontend@monmiammiam.com',
+                'gerant.frontend@monmiammiam.com'
+            ];
+
+            let html = '<h4>Résultats des tests de connexion:</h4>';
+
+            for (const email of testAccounts) {
+                try {
+                    const response = await fetch('http://localhost:8000/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: 'password123'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.user) {
+                        const roleClass = `role-${data.user.role}`;
+                        html += `
+                            <div class="user-card">
+                                <div class="success">✅ Connexion réussie</div>
+                                <div>Email: ${email}</div>
+                                <div>Nom: ${data.user.name}</div>
+                                <div>Rôle: <span class="role-badge ${roleClass}">${data.user.role}</span></div>
+                                <div>Dashboard: ${data.user.role === 'gerant' ? 'gerant-dashboard' : 'employee-dashboard'}</div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="user-card">
+                                <div class="error">❌ Échec connexion</div>
+                                <div>Email: ${email}</div>
+                                <div>Erreur: ${data.message || 'Inconnue'}</div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    html += `
+                        <div class="user-card">
+                            <div class="error">❌ Erreur réseau</div>
+                            <div>Email: ${email}</div>
+                            <div>Erreur: ${error.message}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            resultDiv.innerHTML = html;
+        }
+
+        async function testDashboardAccess() {
+            const resultDiv = document.getElementById('dashboardResult');
+            resultDiv.innerHTML = '⏳ Test des accès aux dashboards...';
+
+            const testAccounts = [
+                { email: 'employe.frontend@monmiammiam.com', password: 'password123', expectedRole: 'employee' },
+                { email: 'gerant.frontend@monmiammiam.com', password: 'password123', expectedRole: 'gerant' }
+            ];
+
+            let html = '<h4>Test d\'accès aux dashboards:</h4>';
+
+            for (const account of testAccounts) {
+                try {
+                    // Connexion
+                    const loginResponse = await fetch('http://localhost:8000/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: account.email,
+                            password: account.password
+                        })
+                    });
+
+                    const loginData = await loginResponse.json();
+
+                    if (loginData.user) {
+                        const userToken = loginData.token;
+                        const userRole = loginData.user.role;
+
+                        // Test d'accès aux données du dashboard
+                        let dashboardTest = '';
+                        if (userRole === 'gerant') {
+                            // Test accès gérant
+                            try {
+                                const gerantResponse = await fetch('http://localhost:8000/api/gerant/dashboard', {
+                                    headers: {
+                                        'Authorization': `Bearer ${userToken}`
+                                    }
+                                });
+                                if (gerantResponse.ok) {
+                                    dashboardTest = '✅ Accès dashboard gérant OK';
+                                } else {
+                                    dashboardTest = '❌ Accès dashboard gérant refusé';
+                                }
+                            } catch (e) {
+                                dashboardTest = '❌ Erreur accès dashboard gérant';
+                            }
+                        } else if (userRole === 'employee') {
+                            // Test accès employé (peut-être un endpoint spécifique)
+                            dashboardTest = '✅ Rôle employé détecté (pas de dashboard spécifique)';
+                        }
+
+                        const roleClass = `role-${userRole}`;
+                        html += `
+                            <div class="user-card">
+                                <div class="success">✅ Connexion réussie</div>
+                                <div>Email: ${account.email}</div>
+                                <div>Rôle: <span class="role-badge ${roleClass}">${userRole}</span></div>
+                                <div>${dashboardTest}</div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="user-card">
+                                <div class="error">❌ Échec connexion</div>
+                                <div>Email: ${account.email}</div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    html += `
+                        <div class="user-card">
+                            <div class="error">❌ Erreur réseau</div>
+                            <div>Email: ${account.email}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            resultDiv.innerHTML = html;
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🎯 Test Final - Création d\'Utilisateurs chargé');
+            console.log('Utilisez les boutons pour tester chaque fonctionnalité');
+        };
+    </script>
+</body>
+</html>

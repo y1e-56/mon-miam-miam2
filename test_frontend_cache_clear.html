@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cache Clear Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        .warning { border-left: 4px solid #ff9800; }
+        button { background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1976D2; }
+        .result { background: #f5f5f5; padding: 15px; border-radius: 4px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+        .step { margin: 10px 0; padding: 10px; background: #e8f5e8; border-radius: 4px; }
+        .fix { margin: 10px 0; padding: 10px; background: #fff3cd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Test Cache Clear Frontend</h1>
+
+    <div class="test">
+        <h3>1. Problème Identifié</h3>
+        <div class="error">
+            <strong>❌ Erreurs persistantes :</strong>
+            <ul>
+                <li>401 Unauthorized lors de la connexion</li>
+                <li>Erreurs React DOM removeChild</li>
+                <li>Erreur composant Text</li>
+                <li>Malgré les corrections appliquées</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test">
+        <h3>2. Solutions à Appliquer</h3>
+        <div class="fix">
+            <strong>✅ Solutions pour résoudre le cache :</strong>
+            <ul>
+                <li><strong>Vider le cache du navigateur</strong> (Ctrl+Shift+R ou Cmd+Shift+R)</li>
+                <li><strong>Ouvrir en navigation privée</strong> pour éviter le cache</li>
+                <li><strong>Redémarrer le serveur de développement</strong></li>
+                <li><strong>Vérifier que les fichiers sont bien sauvegardés</strong></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="test">
+        <h3>3. Test API Backend</h3>
+        <div class="step">
+            <strong>Vérification que l'API fonctionne :</strong>
+        </div>
+        <button onclick="testAPI()">Tester API Backend</button>
+        <div id="apiResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>4. Instructions de Cache Clear</h3>
+        <div class="step">
+            <strong>Étapes pour vider le cache :</strong>
+            <ol>
+                <li><strong>Chrome/Edge :</strong> Ctrl+Shift+R ou F12 → Network → Disable cache</li>
+                <li><strong>Firefox :</strong> Ctrl+Shift+R ou F12 → Network → Disable cache</li>
+                <li><strong>Safari :</strong> Cmd+Shift+R ou Develop → Empty Caches</li>
+                <li><strong>Navigation privée :</strong> Ctrl+Shift+N (Chrome) ou Ctrl+Shift+P (Firefox)</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="test">
+        <h3>5. Test Comptes de Connexion</h3>
+        <div class="step">
+            <strong>Comptes disponibles (tous testés) :</strong>
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr style="background: #f5f5f5;">
+                    <th style="padding: 10px; border: 1px solid #ddd;">Email</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Mot de passe</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Rôle</th>
+                    <th style="padding: 10px; border: 1px solid #ddd;">Statut</th>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">admin@monmiammiam.com</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">password123</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">admin</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: green;">✅ OK</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">gerant@monmiammiam.com</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">password123</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">gerant</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: green;">✅ OK</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">student@monmiammiam.com</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">password123</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">student</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: green;">✅ OK</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #ddd;">employee@monmiammiam.com</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">password123</td>
+                    <td style="padding: 10px; border: 1px solid #ddd;">employee</td>
+                    <td style="padding: 10px; border: 1px solid #ddd; color: green;">✅ OK</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="test">
+        <h3>6. Redémarrage Serveur</h3>
+        <div class="step">
+            <strong>Si le cache clear ne fonctionne pas :</strong>
+            <ol>
+                <li>Arrêter le serveur de développement (Ctrl+C)</li>
+                <li>Redémarrer avec <code>npm run dev</code> ou <code>yarn dev</code></li>
+                <li>Attendre que le serveur soit complètement démarré</li>
+                <li>Rafraîchir la page avec Ctrl+Shift+R</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test de l\'API backend...';
+
+            try {
+                const testAccounts = [
+                    { email: 'admin@monmiammiam.com', password: 'password123', role: 'admin' },
+                    { email: 'student@monmiammiam.com', password: 'password123', role: 'student' }
+                ];
+
+                let results = 'Test API Backend:\n\n';
+                let allSuccess = true;
+
+                for (const account of testAccounts) {
+                    try {
+                        const response = await fetch(`${API_BASE}/login`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                email: account.email,
+                                password: account.password
+                            })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            results += `✅ ${account.email} (${account.role}): OK\n`;
+                            results += `   Token: ${data.token ? 'Présent' : 'Absent'}\n`;
+                        } else {
+                            const error = await response.json();
+                            results += `❌ ${account.email}: Erreur - ${error.message}\n`;
+                            allSuccess = false;
+                        }
+                    } catch (error) {
+                        results += `❌ ${account.email}: Erreur réseau - ${error.message}\n`;
+                        allSuccess = false;
+                    }
+                    results += '\n';
+                }
+
+                results += '\nCONCLUSION:\n';
+                if (allSuccess) {
+                    results += '✅ L\'API backend fonctionne correctement\n';
+                    results += '❌ Le problème vient du cache du navigateur\n';
+                    results += '\nSOLUTION:\n';
+                    results += '1. Vider le cache (Ctrl+Shift+R)\n';
+                    results += '2. Ou utiliser la navigation privée\n';
+                    results += '3. Ou redémarrer le serveur de dev';
+                } else {
+                    results += '❌ L\'API backend a des problèmes\n';
+                    results += 'Vérifiez que le serveur Laravel fonctionne';
+                }
+
+                resultDiv.innerHTML = results;
+                resultDiv.parentElement.className = allSuccess ? 'test success' : 'test error';
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🔄 Test Cache Clear Frontend chargé');
+        };
+    </script>
+</body>
+</html>

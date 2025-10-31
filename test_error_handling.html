@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test Gestion des Erreurs 422 - Mon Miam Miam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-card {
+            border-left: 4px solid #dc3545;
+            margin-bottom: 20px;
+        }
+        .test-success {
+            border-left-color: #28a745;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+        .error-detail {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .btn-test {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        .btn-test:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        .result-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">🧪 Test Gestion des Erreurs 422</h1>
+        <p class="text-center text-muted mb-5">
+            Testez si le frontend affiche correctement les erreurs de validation du serveur
+        </p>
+
+        <div class="row">
+            <!-- Tests disponibles -->
+            <div class="col-md-6">
+                <h3>🎯 Tests Disponibles</h3>
+
+                <div class="card test-card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Test 1: Email déjà utilisé</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé avec un email déjà existant</p>
+                        <button class="btn btn-test" onclick="testDuplicateEmail()">
+                            🚀 Tester
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card test-card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Test 2: Mot de passe trop court</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé avec un mot de passe de moins de 8 caractères</p>
+                        <button class="btn btn-test" onclick="testShortPassword()">
+                            🚀 Tester
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card test-card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Test 3: Confirmation incorrecte</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé avec des mots de passe différents</p>
+                        <button class="btn btn-test" onclick="testPasswordMismatch()">
+                            🚀 Tester
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card test-card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Test 4: Champs manquants</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé sans remplir les champs obligatoires</p>
+                        <button class="btn btn-test" onclick="testMissingFields()">
+                            🚀 Tester
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card test-card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Test 5: Email invalide</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé avec un email au format incorrect</p>
+                        <button class="btn btn-test" onclick="testInvalidEmail()">
+                            🚀 Tester
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card test-card test-success mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Test 6: Création réussie</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Crée un employé avec toutes les données valides</p>
+                        <button class="btn btn-success" onclick="testValidCreation()">
+                            ✅ Tester
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résultats -->
+            <div class="col-md-6">
+                <h3>📊 Résultats des Tests</h3>
+
+                <div id="test-results" class="result-area">
+                    <p class="text-muted text-center">
+                        Cliquez sur un test pour voir les résultats...
+                    </p>
+                </div>
+
+                <div class="mt-4">
+                    <h4>📋 Instructions</h4>
+                    <ol>
+                        <li>Cliquez sur un test pour voir comment les erreurs sont gérées</li>
+                        <li>Vérifiez que les erreurs sont affichées clairement</li>
+                        <li>Comparez avec ce qui apparaît dans la console du navigateur</li>
+                        <li>Testez aussi dans l'interface React pour voir l'affichage complet</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Détails de la requête -->
+        <div class="mt-5">
+            <h3>🔍 Détails de la Requête</h3>
+            <div id="request-details" class="code-block">
+                En attente d'un test...
+            </div>
+        </div>
+
+        <!-- Détails de la réponse -->
+        <div class="mt-3">
+            <h3>📥 Réponse du Serveur</h3>
+            <div id="response-details" class="code-block">
+                En attente d'un test...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+        let adminToken = null;
+
+        // Se connecter en tant qu'admin
+        async function getAdminToken() {
+            if (adminToken) return adminToken;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    adminToken = data.token;
+                    return adminToken;
+                } else {
+                    throw new Error('Impossible de se connecter');
+                }
+            } catch (error) {
+                console.error('Erreur de connexion:', error);
+                alert('❌ Erreur: Impossible de se connecter au serveur');
+                return null;
+            }
+        }
+
+        function updateResults(message, isSuccess = false, requestData = null, responseData = null) {
+            const resultsDiv = document.getElementById('test-results');
+            const className = isSuccess ? 'alert-success' : 'alert-danger';
+            const icon = isSuccess ? '✅' : '❌';
+
+            resultsDiv.className = `alert ${className}`;
+            resultsDiv.innerHTML = `
+                <h5>${icon} ${message}</h5>
+                ${responseData ? `
+                    <div class="error-detail mt-3">
+                        <strong>Erreurs détectées:</strong>
+                        <ul class="mb-0 mt-2">
+                            ${Object.keys(responseData.errors || {}).map(field =>
+                                `<li><strong>${field}:</strong> ${responseData.errors[field].join(', ')}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+            `;
+
+            // Afficher les détails de la requête
+            if (requestData) {
+                document.getElementById('request-details').textContent =
+                    JSON.stringify(requestData, null, 2);
+            }
+
+            // Afficher la réponse
+            if (responseData) {
+                document.getElementById('response-details').textContent =
+                    JSON.stringify(responseData, null, 2);
+            }
+        }
+
+        async function testDuplicateEmail() {
+            updateResults('🔄 Test en cours...', false);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                name: 'Test Employé',
+                email: 'admin@monmiammiam.com', // Email déjà utilisé
+                password: 'password123',
+                password_confirmation: 'password123',
+                role: 'employee',
+                phone: '+237123456789'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422) {
+                    updateResults(
+                        '✅ Erreur 422 correctement détectée !',
+                        false,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur inattendue: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        async function testShortPassword() {
+            updateResults('🔄 Test en cours...', false);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                name: 'Test Employé',
+                email: `test${Date.now()}@example.com`,
+                password: '123', // Trop court
+                password_confirmation: '123',
+                role: 'employee',
+                phone: '+237123456789'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422) {
+                    updateResults(
+                        '✅ Erreur 422 correctement détectée !',
+                        false,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur inattendue: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        async function testPasswordMismatch() {
+            updateResults('🔄 Test en cours...', false);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                name: 'Test Employé',
+                email: `test${Date.now()}@example.com`,
+                password: 'password123',
+                password_confirmation: 'different123', // Différent
+                role: 'employee',
+                phone: '+237123456789'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422) {
+                    updateResults(
+                        '✅ Erreur 422 correctement détectée !',
+                        false,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur inattendue: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        async function testMissingFields() {
+            updateResults('🔄 Test en cours...', false);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                // Champs manquants intentionnellement
+                email: `test${Date.now()}@example.com`
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422) {
+                    updateResults(
+                        '✅ Erreur 422 correctement détectée !',
+                        false,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur inattendue: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        async function testInvalidEmail() {
+            updateResults('🔄 Test en cours...', false);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                name: 'Test Employé',
+                email: 'email-invalide-sans-arobase', // Email invalide
+                password: 'password123',
+                password_confirmation: 'password123',
+                role: 'employee',
+                phone: '+237123456789'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422) {
+                    updateResults(
+                        '✅ Erreur 422 correctement détectée !',
+                        false,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur inattendue: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        async function testValidCreation() {
+            updateResults('🔄 Test en cours...', true);
+
+            const token = await getAdminToken();
+            if (!token) return;
+
+            const data = {
+                name: 'Test Employé Valide',
+                email: `test${Date.now()}@example.com`,
+                password: 'password123',
+                password_confirmation: 'password123',
+                role: 'employee',
+                phone: '+237123456789'
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/employees`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    updateResults(
+                        `✅ Employé créé avec succès ! ID: ${result.employee?.id}`,
+                        true,
+                        data,
+                        result
+                    );
+                } else {
+                    updateResults(`❌ Erreur: ${response.status}`, false, data, result);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, data, null);
+            }
+        }
+
+        // Initialisation
+        window.onload = function() {
+            updateResults('🎯 Page de test chargée. Prêt pour les tests !', true);
+        };
+    </script>
+</body>
+</html>

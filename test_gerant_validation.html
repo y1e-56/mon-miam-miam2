@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Test Validation Dashboard Gérant - Mon Miam Miam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .test-container { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .feature { background: #f8f9fa; border-left: 4px solid #28a745; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .test-btn { background: linear-gradient(45deg, #28a745, #20c997); border: none; color: white; padding: 12px 25px; border-radius: 25px; }
+        .test-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4); }
+        .status-ok { color: #28a745; font-weight: bold; }
+        .status-error { color: #dc3545; font-weight: bold; }
+        .icon { font-size: 1.5em; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="test-container p-5">
+            <h1 class="text-center mb-5">🎯 Test Validation Dashboard Gérant</h1>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h3>📋 Fonctionnalités Requises (Cahier des charges)</h3>
+
+                    <div class="feature">
+                        <h5>✅ 1. Supervision des commandes en temps réel</h5>
+                        <ul>
+                            <li>Liste complète des commandes des étudiants</li>
+                            <li>Détails : ID, étudiant, plats, total, statut, date</li>
+                            <li>Actions : Marquer comme terminée, annuler, voir détails</li>
+                            <li>Mise à jour en temps réel</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature">
+                        <h5>✅ 2. Création de comptes employés</h5>
+                        <ul>
+                            <li>Formulaire de création d'employés</li>
+                            <li>Validation des données</li>
+                            <li>Attribution des rôles</li>
+                            <li>Gestion des permissions</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature">
+                        <h5>✅ 3. Statistiques globales</h5>
+                        <ul>
+                            <li>Chiffre d'affaires du mois</li>
+                            <li>Nombre total de commandes</li>
+                            <li>Plats vendus (total)</li>
+                            <li>Statistiques hebdomadaires</li>
+                            <li>Moyennes par semaine</li>
+                        </ul>
+                    </div>
+
+                    <div class="feature">
+                        <h5>✅ 4. Gestion des réclamations</h5>
+                        <ul>
+                            <li>Vue des réclamations des étudiants</li>
+                            <li>Statut : En attente / Résolue</li>
+                            <li>Actions : Résoudre les réclamations</li>
+                            <li>Informations détaillées par réclamation</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3>🔧 Test de Connexion</h3>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Connexion Gérant</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Email :</strong> gerant@monmiammiam.com</p>
+                            <p><strong>Mot de passe :</strong> password123</p>
+                            <button class="btn test-btn" onclick="testGerantLogin()">
+                                🚀 Tester la connexion
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Test API Backend</h5>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn test-btn" onclick="testBackendAPI()">
+                                🔗 Tester l'API
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Accès Dashboard</h5>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn test-btn" onclick="openGerantDashboard()">
+                                📊 Ouvrir Dashboard Gérant
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <h3>📊 Résultats des Tests</h3>
+                <div id="test-results" class="alert alert-info">
+                    Cliquez sur les boutons de test pour voir les résultats...
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h3>🎯 Instructions de Test</h3>
+                <ol>
+                    <li><strong>Connexion :</strong> Utilisez les identifiants gérant pour vous connecter</li>
+                    <li><strong>Navigation :</strong> Vérifiez que vous accédez au dashboard gérant</li>
+                    <li><strong>Onglets :</strong> Testez tous les onglets (Vue d'ensemble, Commandes, Menu, Réclamations)</li>
+                    <li><strong>Fonctionnalités :</strong> Vérifiez que toutes les actions fonctionnent</li>
+                    <li><strong>Données :</strong> Assurez-vous que les données s'affichent correctement</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateResults(message, isSuccess = true) {
+            const resultsDiv = document.getElementById('test-results');
+            const className = isSuccess ? 'alert-success' : 'alert-danger';
+            const icon = isSuccess ? '✅' : '❌';
+            resultsDiv.className = `alert ${className}`;
+            resultsDiv.innerHTML = `${icon} ${message}`;
+        }
+
+        async function testGerantLogin() {
+            updateResults('🔄 Test de connexion gérant en cours...', true);
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'gerant@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    updateResults(`✅ Connexion réussie ! Rôle: ${data.user.role}, Nom: ${data.user.name}`, true);
+                } else {
+                    const error = await response.json();
+                    updateResults(`❌ Erreur de connexion: ${error.message}`, false);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false);
+            }
+        }
+
+        async function testBackendAPI() {
+            updateResults('🔄 Test de l\'API backend en cours...', true);
+
+            try {
+                // Test de connexion d'abord
+                const loginResponse = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'gerant@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    updateResults('❌ Impossible de se connecter pour tester l\'API', false);
+                    return;
+                }
+
+                const loginData = await loginResponse.json();
+                const token = loginData.token;
+
+                // Test des endpoints gérant
+                const endpoints = [
+                    { name: 'Statistiques', url: '/admin/dashboard/stats' },
+                    { name: 'Commandes', url: '/admin/orders' },
+                    { name: 'Menu', url: '/admin/menu' },
+                    { name: 'Réclamations', url: '/admin/complaints' }
+                ];
+
+                let results = [];
+                for (const endpoint of endpoints) {
+                    try {
+                        const response = await fetch(`http://localhost:8000/api${endpoint.url}`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        results.push(`${endpoint.name}: ${response.ok ? '✅ OK' : '❌ Erreur'}`);
+                    } catch (error) {
+                        results.push(`${endpoint.name}: ❌ Erreur réseau`);
+                    }
+                }
+
+                updateResults(`✅ Tests API terminés:<br>${results.join('<br>')}`, true);
+            } catch (error) {
+                updateResults(`❌ Erreur lors du test API: ${error.message}`, false);
+            }
+        }
+
+        function openGerantDashboard() {
+            updateResults('🔄 Ouverture du dashboard gérant...', true);
+
+            // Ouvrir dans un nouvel onglet
+            const newWindow = window.open('http://localhost:3000', '_blank');
+
+            if (newWindow) {
+                updateResults('✅ Dashboard ouvert dans un nouvel onglet. Connectez-vous avec gerant@monmiammiam.com / password123', true);
+            } else {
+                updateResults('❌ Impossible d\'ouvrir le dashboard. Vérifiez que le popup n\'est pas bloqué.', false);
+            }
+        }
+
+        // Test automatique au chargement
+        window.onload = function() {
+            updateResults('🎯 Page de test chargée. Prêt pour les tests !', true);
+        };
+    </script>
+</body>
+</html>

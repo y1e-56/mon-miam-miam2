@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Complet API Mon Miam Miam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #cfbd97;
+            padding-bottom: 10px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 12px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .btn-success { background-color: #28a745; }
+        .btn-danger { background-color: #dc3545; }
+        .btn-warning { background-color: #ffc107; color: #000; }
+        .btn-info { background-color: #17a2b8; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 11px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        input, select {
+            padding: 6px;
+            margin: 3px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 3px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .api-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background: #f9f9f9;
+        }
+        .api-card h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 14px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .status-public { background-color: #28a745; color: white; }
+        .status-auth { background-color: #007bff; color: white; }
+        .status-admin { background-color: #dc3545; color: white; }
+        .status-gerant { background-color: #ffc107; color: black; }
+        .status-employee { background-color: #17a2b8; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Complet API Mon Miam Miam</h1>
+
+    <div class="container">
+        <h2>Configuration</h2>
+        <div class="form-group">
+            <label>Backend URL:</label>
+            <input type="text" id="backendUrl" value="http://localhost:8000" style="width: 300px;">
+        </div>
+        <div class="form-group">
+            <label>Email de test:</label>
+            <input type="email" id="loginEmail" value="admin@miammiam.com">
+        </div>
+        <div class="form-group">
+            <label>Mot de passe:</label>
+            <input type="password" id="loginPassword" value="password">
+        </div>
+        <button onclick="login()" class="btn-success">Se connecter</button>
+        <div id="loginResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="container">
+        <h2>📊 Résumé des Tests</h2>
+        <div id="summaryResult" class="result info">
+            Connectez-vous pour commencer les tests...
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🔗 Tests par Catégorie</h2>
+
+        <div class="api-grid">
+            <!-- Routes Publiques -->
+            <div class="api-card">
+                <h4>🌐 Routes Publiques <span class="status-badge status-public">PUBLIC</span></h4>
+                <button onclick="testPublicRoutes()">Tester Routes Publiques</button>
+                <div id="publicResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Authentification -->
+            <div class="api-card">
+                <h4>🔐 Authentification <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testAuthRoutes()" id="authBtn" disabled>Tester Auth</button>
+                <div id="authResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Menu & Commandes -->
+            <div class="api-card">
+                <h4>🍽️ Menu & Commandes <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testMenuOrders()" id="menuBtn" disabled>Tester Menu/Commandes</button>
+                <div id="menuResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Paiements -->
+            <div class="api-card">
+                <h4>💳 Paiements <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testPayments()" id="paymentBtn" disabled>Tester Paiements</button>
+                <div id="paymentResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Promotions -->
+            <div class="api-card">
+                <h4>🎁 Promotions <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testPromotions()" id="promoBtn" disabled>Tester Promotions</button>
+                <div id="promoResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Parrainage -->
+            <div class="api-card">
+                <h4>👥 Parrainage <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testReferrals()" id="referralBtn" disabled>Tester Parrainage</button>
+                <div id="referralResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Mini-jeux -->
+            <div class="api-card">
+                <h4>🎮 Mini-jeux <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testGames()" id="gamesBtn" disabled>Tester Mini-jeux</button>
+                <div id="gamesResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="api-card">
+                <h4>🔔 Notifications <span class="status-badge status-auth">AUTH</span></h4>
+                <button onclick="testNotifications()" id="notifBtn" disabled>Tester Notifications</button>
+                <div id="notifResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Cookies RGPD -->
+            <div class="api-card">
+                <h4>🍪 Cookies RGPD <span class="status-badge status-public">PUBLIC</span></h4>
+                <button onclick="testCookies()">Tester Cookies</button>
+                <div id="cookiesResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Admin Routes -->
+            <div class="api-card">
+                <h4>👑 Admin Routes <span class="status-badge status-admin">ADMIN</span></h4>
+                <button onclick="testAdminRoutes()" id="adminBtn" disabled>Tester Admin</button>
+                <div id="adminResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Gérant Routes -->
+            <div class="api-card">
+                <h4>🏢 Gérant Routes <span class="status-badge status-gerant">GERANT</span></h4>
+                <button onclick="testGerantRoutes()" id="gerantBtn" disabled>Tester Gérant</button>
+                <div id="gerantResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Employé Routes -->
+            <div class="api-card">
+                <h4>👷 Employé Routes <span class="status-badge status-employee">EMPLOYEE</span></h4>
+                <button onclick="testEmployeeRoutes()" id="employeeBtn" disabled>Tester Employé</button>
+                <div id="employeeResult" class="result" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🚀 Test Complet</h2>
+        <button onclick="runCompleteTest()" class="btn-success">Lancer Test Complet de Toutes les APIs</button>
+        <div id="completeResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        let authToken = null;
+        let currentUser = null;
+        let testResults = {};
+
+        const backendUrl = () => document.getElementById('backendUrl').value;
+
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        function hideResult(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+        }
+
+        function enableButtons() {
+            const buttons = ['authBtn', 'menuBtn', 'paymentBtn', 'promoBtn', 'referralBtn', 'gamesBtn', 'notifBtn', 'adminBtn', 'gerantBtn', 'employeeBtn'];
+            buttons.forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = false;
+            });
+        }
+
+        async function login() {
+            hideResult('loginResult');
+            showResult('loginResult', 'Connexion en cours...', 'info');
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${backendUrl()}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.token;
+                    currentUser = data.user;
+
+                    enableButtons();
+
+                    showResult('loginResult', `✅ Connexion réussie!\nUtilisateur: ${data.user.name}\nRôle: ${data.user.role}\nToken: ${data.token.substring(0, 20)}...`, 'success');
+                    updateSummary();
+                } else {
+                    const errorData = await response.json();
+                    showResult('loginResult', `❌ Échec connexion!\nStatus: ${response.status}\nErreur: ${errorData.message || errorData.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('loginResult', `❌ Erreur de connexion!\n${error.message}`, 'error');
+            }
+        }
+
+        function updateSummary() {
+            const totalTests = Object.keys(testResults).length;
+            const passedTests = Object.values(testResults).filter(r => r.success).length;
+            const failedTests = totalTests - passedTests;
+
+            showResult('summaryResult',
+                `📊 Résumé des Tests\n` +
+                `Total: ${totalTests} tests\n` +
+                `✅ Réussis: ${passedTests}\n` +
+                `❌ Échoués: ${failedTests}\n` +
+                `📈 Taux de réussite: ${totalTests > 0 ? Math.round((passedTests/totalTests)*100) : 0}%`,
+                failedTests === 0 ? 'success' : 'error'
+            );
+        }
+
+        async function testPublicRoutes() {
+            hideResult('publicResult');
+            showResult('publicResult', 'Test des routes publiques...', 'info');
+
+            const tests = [
+                { name: 'GET /api/menus', url: '/api/menus', method: 'GET' },
+                { name: 'GET /api/promotions/active', url: '/api/promotions/active', method: 'GET' },
+                { name: 'GET /api/promotions/events', url: '/api/promotions/events', method: 'GET' },
+                { name: 'GET /api/promotions/games', url: '/api/promotions/games', method: 'GET' },
+                { name: 'GET /api/cookies/info', url: '/api/cookies/info', method: 'GET' },
+                { name: 'POST /api/register', url: '/api/register', method: 'POST', body: { name: 'Nouvel Étudiant', email: 'nouveau.etudiant@test.com', password: 'password123', password_confirmation: 'password123', phone: '+237 6XX XXX XXX' } }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: { 'Accept': 'application/json' }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.public = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('publicResult', results.join('\n'), testResults.public.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testAuthRoutes() {
+            if (!authToken) {
+                showResult('authResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('authResult');
+            showResult('authResult', 'Test des routes d\'authentification...', 'info');
+
+            const tests = [
+                { name: 'GET /api/user', url: '/api/user', method: 'GET' },
+                { name: 'PUT /api/user', url: '/api/user', method: 'PUT', body: { name: 'Test Updated' } },
+                { name: 'PUT /api/user/password', url: '/api/user/password', method: 'PUT', body: { current_password: 'password', password: 'newpassword', password_confirmation: 'newpassword' } },
+                { name: 'POST /api/logout', url: '/api/logout', method: 'POST' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.auth = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('authResult', results.join('\n'), testResults.auth.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testMenuOrders() {
+            if (!authToken) {
+                showResult('menuResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('menuResult');
+            showResult('menuResult', 'Test des routes menu et commandes...', 'info');
+
+            const tests = [
+                { name: 'POST /api/cart/add', url: '/api/cart/add', method: 'POST', body: { menu_item_id: 1, quantity: 1 } },
+                { name: 'POST /api/order', url: '/api/order', method: 'POST', body: { delivery_address: 'Test Address' } },
+                { name: 'GET /api/commandes', url: '/api/commandes', method: 'GET' },
+                { name: 'GET /api/user/points', url: '/api/user/points', method: 'GET' },
+                { name: 'GET /api/user/historique-points', url: '/api/user/historique-points', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.menuOrders = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('menuResult', results.join('\n'), testResults.menuOrders.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testPayments() {
+            if (!authToken) {
+                showResult('paymentResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('paymentResult');
+            showResult('paymentResult', 'Test des routes de paiement...', 'info');
+
+            const tests = [
+                { name: 'POST /api/payments', url: '/api/payments', method: 'POST', body: { order_id: 1, amount: 1000 } },
+                { name: 'POST /api/payments/webhook', url: '/api/payments/webhook', method: 'POST', body: { order_id: 1, status: 'paid' } }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.payments = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('paymentResult', results.join('\n'), testResults.payments.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testPromotions() {
+            if (!authToken) {
+                showResult('promoResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('promoResult');
+            showResult('promoResult', 'Test des routes de promotions...', 'info');
+
+            const tests = [
+                { name: 'POST /api/promotions/use-code', url: '/api/promotions/use-code', method: 'POST', body: { code: 'TEST10' } },
+                { name: 'POST /api/promotions/1/participate', url: '/api/promotions/1/participate', method: 'POST' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.promotions = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('promoResult', results.join('\n'), testResults.promotions.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testReferrals() {
+            if (!authToken) {
+                showResult('referralResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('referralResult');
+            showResult('referralResult', 'Test des routes de parrainage...', 'info');
+
+            const tests = [
+                { name: 'POST /api/referral/generate', url: '/api/referral/generate', method: 'POST' },
+                { name: 'POST /api/referral/use', url: '/api/referral/use', method: 'POST', body: { code: 'TEST123' } },
+                { name: 'GET /api/referral/stats', url: '/api/referral/stats', method: 'GET' },
+                { name: 'GET /api/referral/list', url: '/api/referral/list', method: 'GET' },
+                { name: 'GET /api/stats/top-customers', url: '/api/stats/top-customers', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.referrals = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('referralResult', results.join('\n'), testResults.referrals.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testGames() {
+            if (!authToken) {
+                showResult('gamesResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('gamesResult');
+            showResult('gamesResult', 'Test des routes de mini-jeux...', 'info');
+
+            const tests = [
+                { name: 'POST /api/games/spin-wheel', url: '/api/games/spin-wheel', method: 'POST' },
+                { name: 'POST /api/games/chef-quiz', url: '/api/games/chef-quiz', method: 'POST', body: { score: 8, total_questions: 10 } },
+                { name: 'GET /api/games/history', url: '/api/games/history', method: 'GET' },
+                { name: 'GET /api/games/stats', url: '/api/games/stats', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.games = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('gamesResult', results.join('\n'), testResults.games.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testNotifications() {
+            if (!authToken) {
+                showResult('notifResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('notifResult');
+            showResult('notifResult', 'Test des routes de notifications...', 'info');
+
+            const tests = [
+                { name: 'GET /api/notifications/unread', url: '/api/notifications/unread', method: 'GET' },
+                { name: 'PUT /api/notifications/1/read', url: '/api/notifications/1/read', method: 'PUT' },
+                { name: 'PUT /api/notifications/mark-all-read', url: '/api/notifications/mark-all-read', method: 'PUT' },
+                { name: 'POST /api/notifications/send', url: '/api/notifications/send', method: 'POST', body: { title: 'Test', message: 'Test notification' } }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.notifications = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('notifResult', results.join('\n'), testResults.notifications.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testCookies() {
+            hideResult('cookiesResult');
+            showResult('cookiesResult', 'Test des routes de cookies RGPD...', 'info');
+
+            const tests = [
+                { name: 'GET /api/cookies/info', url: '/api/cookies/info', method: 'GET' },
+                { name: 'POST /api/cookies/consent', url: '/api/cookies/consent', method: 'POST', body: { necessary: true, analytics: false, marketing: true } },
+                { name: 'GET /api/cookies/consent', url: '/api/cookies/consent', method: 'GET' },
+                { name: 'PUT /api/cookies/consent', url: '/api/cookies/consent', method: 'PUT', body: { necessary: true, analytics: true, marketing: false } },
+                { name: 'DELETE /api/cookies/consent', url: '/api/cookies/consent', method: 'DELETE' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: { 'Accept': 'application/json' }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.cookies = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('cookiesResult', results.join('\n'), testResults.cookies.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testAdminRoutes() {
+            if (!authToken) {
+                showResult('adminResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('adminResult');
+            showResult('adminResult', 'Test des routes admin...', 'info');
+
+            const tests = [
+                { name: 'POST /api/admin/employee', url: '/api/admin/employee', method: 'POST', body: { name: 'Test Employee', email: 'emp@test.com', password: 'password' } },
+                { name: 'POST /api/promotions', url: '/api/promotions', method: 'POST', body: { nom_promotion: 'Test Promo', description: 'Test', type: 'discount', date_debut: '2024-01-01', date_fin: '2024-12-31' } },
+                { name: 'GET /api/promotions', url: '/api/promotions', method: 'GET' },
+                { name: 'GET /api/promotions/stats', url: '/api/promotions/stats', method: 'GET' },
+                { name: 'GET /api/admin/notifications/stats', url: '/api/admin/notifications/stats', method: 'GET' },
+                { name: 'GET /api/admin/cookies/stats', url: '/api/admin/cookies/stats', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.admin = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('adminResult', results.join('\n'), testResults.admin.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testGerantRoutes() {
+            if (!authToken) {
+                showResult('gerantResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('gerantResult');
+            showResult('gerantResult', 'Test des routes gérant...', 'info');
+
+            const tests = [
+                { name: 'GET /api/gerant/orders/supervise', url: '/api/gerant/orders/supervise', method: 'GET' },
+                { name: 'GET /api/gerant/employees', url: '/api/gerant/employees', method: 'GET' },
+                { name: 'POST /api/gerant/employees', url: '/api/gerant/employees', method: 'POST', body: { name: 'Test Emp', email: 'emp@test.com', password: 'password' } },
+                { name: 'GET /api/gerant/complaints', url: '/api/gerant/complaints', method: 'GET' },
+                { name: 'GET /api/gerant/stats', url: '/api/gerant/stats', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.gerant = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('gerantResult', results.join('\n'), testResults.gerant.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function testEmployeeRoutes() {
+            if (!authToken) {
+                showResult('employeeResult', '❌ Vous devez d\'abord vous connecter!', 'error');
+                return;
+            }
+
+            hideResult('employeeResult');
+            showResult('employeeResult', 'Test des routes employé...', 'info');
+
+            const tests = [
+                { name: 'GET /api/employee/orders', url: '/api/employee/orders', method: 'GET' },
+                { name: 'PUT /api/employee/orders/1/status', url: '/api/employee/orders/1/status', method: 'PUT', body: { status: 'preparing' } },
+                { name: 'PUT /api/employee/menu-items/1/availability', url: '/api/employee/menu-items/1/availability', method: 'PUT', body: { available: true } },
+                { name: 'GET /api/employee/complaints', url: '/api/employee/complaints', method: 'GET' },
+                { name: 'GET /api/employee/stats/weekly', url: '/api/employee/stats/weekly', method: 'GET' },
+                { name: 'GET /api/employee/menu-items/status', url: '/api/employee/menu-items/status', method: 'GET' }
+            ];
+
+            let results = [];
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        }
+                    };
+
+                    if (test.body) {
+                        options.headers['Content-Type'] = 'application/json';
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(`${backendUrl()}${test.url}`, options);
+                    results.push(`${response.ok ? '✅' : '❌'} ${test.name}: ${response.status}`);
+                } catch (error) {
+                    results.push(`❌ ${test.name}: ${error.message}`);
+                }
+            }
+
+            testResults.employee = { success: results.filter(r => r.includes('✅')).length === results.length, results };
+            showResult('employeeResult', results.join('\n'), testResults.employee.success ? 'success' : 'error');
+            updateSummary();
+        }
+
+        async function runCompleteTest() {
+            hideResult('completeResult');
+            showResult('completeResult', 'Test complet en cours...', 'info');
+
+            // Réinitialiser les résultats
+            testResults = {};
+
+            // Exécuter tous les tests
+            await testPublicRoutes();
+            await testCookies();
+
+            if (authToken) {
+                await testAuthRoutes();
+                await testMenuOrders();
+                await testPayments();
+                await testPromotions();
+                await testReferrals();
+                await testGames();
+                await testNotifications();
+                await testAdminRoutes();
+                await testGerantRoutes();
+                await testEmployeeRoutes();
+            }
+
+            // Afficher le résumé final
+            const totalTests = Object.keys(testResults).length;
+            const passedTests = Object.values(testResults).filter(r => r.success).length;
+            const failedTests = totalTests - passedTests;
+
+            let summary = `🎯 RÉSULTATS FINAUX DU TEST COMPLET\n\n`;
+            summary += `📊 Statistiques:\n`;
+            summary += `Total des catégories testées: ${totalTests}\n`;
+            summary += `✅ Catégories réussies: ${passedTests}\n`;
+            summary += `❌ Catégories échouées: ${failedTests}\n`;
+            summary += `📈 Taux de réussite: ${totalTests > 0 ? Math.round((passedTests/totalTests)*100) : 0}%\n\n`;
+
+            summary += `📋 Détail par catégorie:\n`;
+            Object.entries(testResults).forEach(([category, result]) => {
+                summary += `${result.success ? '✅' : '❌'} ${category.toUpperCase()}: ${result.results.filter(r => r.includes('✅')).length}/${result.results.length} tests réussis\n`;
+            });
+
+            showResult('completeResult', summary, failedTests === 0 ? 'success' : 'error');
+        }
+
+        // Test automatique au chargement de la page
+        window.onload = function() {
+            console.log('Test complet API Mon Miam Miam chargé. Prêt pour les tests!');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Connexion Gérant - Correction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #17a2b8; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .user-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Connexion Gérant - Correction</h1>
+        <p class="info">Test de la connexion et redirection du gérant créé par l'admin</p>
+
+        <div class="test-section">
+            <h3>1️⃣ Test Connexion Gérant Original</h3>
+            <button class="btn" onclick="testOriginalGerant()">Tester gerant@monmiammiam.com</button>
+            <div id="originalGerantResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2️⃣ Test Connexion Gérant Créé par Admin</h3>
+            <button class="btn" onclick="testAdminCreatedGerant()">Tester gérant créé par admin</button>
+            <div id="adminCreatedGerantResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3️⃣ Test Redirection Dashboard</h3>
+            <button class="btn" onclick="testDashboardRedirect()">Tester redirection dashboard</button>
+            <div id="redirectResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4️⃣ Test Accès API Gérant</h3>
+            <button class="btn" onclick="testGerantAPI()">Tester API gérant</button>
+            <div id="apiResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5️⃣ Test Frontend - Simulation</h3>
+            <button class="btn" onclick="simulateFrontendLogin()">Simuler connexion frontend</button>
+            <div id="frontendResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let gerantToken = '';
+
+        async function testOriginalGerant() {
+            const resultDiv = document.getElementById('originalGerantResult');
+            resultDiv.innerHTML = '⏳ Test connexion gérant original...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'gerant@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Gérant original connecté</div>
+                        <div class="user-info">
+                            <div><strong>Nom:</strong> ${data.user.name}</div>
+                            <div><strong>Email:</strong> ${data.user.email}</div>
+                            <div><strong>Rôle:</strong> ${data.user.role}</div>
+                            <div><strong>Dashboard attendu:</strong> gerant-dashboard</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminCreatedGerant() {
+            const resultDiv = document.getElementById('adminCreatedGerantResult');
+            resultDiv.innerHTML = '⏳ Test connexion gérant créé par admin...';
+
+            // D'abord, créer un gérant via l'admin
+            try {
+                // Connexion admin
+                const adminResponse = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const adminData = await adminResponse.json();
+                if (!adminData.token) {
+                    resultDiv.innerHTML = '<div class="error">❌ Impossible de se connecter en tant qu\'admin</div>';
+                    return;
+                }
+
+                // Créer un gérant
+                const createResponse = await fetch('http://localhost:8000/api/admin/employees', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminData.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: 'Gérant Test Admin',
+                        email: 'gerant.test.admin@monmiammiam.com',
+                        password: 'password123',
+                        password_confirmation: 'password123',
+                        role: 'gerant',
+                        phone: '+237123456789'
+                    })
+                });
+
+                const createData = await createResponse.json();
+                if (!createData.success) {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur création gérant: ${createData.message || 'Inconnue'}</div>`;
+                    return;
+                }
+
+                // Maintenant tester la connexion du gérant créé
+                const gerantResponse = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'gerant.test.admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const gerantData = await gerantResponse.json();
+
+                if (gerantData.token) {
+                    gerantToken = gerantData.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Gérant créé par admin connecté</div>
+                        <div class="user-info">
+                            <div><strong>Nom:</strong> ${gerantData.user.name}</div>
+                            <div><strong>Email:</strong> ${gerantData.user.email}</div>
+                            <div><strong>Rôle:</strong> ${gerantData.user.role}</div>
+                            <div><strong>Dashboard attendu:</strong> gerant-dashboard</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur connexion gérant: ${gerantData.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testDashboardRedirect() {
+            const resultDiv = document.getElementById('redirectResult');
+            resultDiv.innerHTML = '⏳ Test redirection dashboard...';
+
+            // Simuler la logique de redirection du frontend
+            const testUsers = [
+                { email: 'gerant@monmiammiam.com', password: 'password123', name: 'Gérant Original' },
+                { email: 'gerant.test.admin@monmiammiam.com', password: 'password123', name: 'Gérant Test Admin' }
+            ];
+
+            let html = '<h4>Test de redirection pour les gérants:</h4>';
+
+            for (const user of testUsers) {
+                try {
+                    const response = await fetch('http://localhost:8000/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            email: user.email,
+                            password: user.password
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.token) {
+                        // Simuler la logique de redirection du frontend
+                        const dashboards = {
+                            student: 'student-dashboard',
+                            employee: 'employee-dashboard',
+                            gerant: 'gerant-dashboard',
+                            admin: 'admin-dashboard'
+                        };
+
+                        const expectedDashboard = dashboards[data.user.role] || 'home';
+                        const isCorrect = expectedDashboard === 'gerant-dashboard';
+
+                        html += `
+                            <div class="user-info">
+                                <div><strong>${user.name}</strong></div>
+                                <div>Email: ${user.email}</div>
+                                <div>Rôle: ${data.user.role}</div>
+                                <div>Dashboard attendu: ${expectedDashboard}</div>
+                                <div class="${isCorrect ? 'success' : 'error'}">
+                                    ${isCorrect ? '✅ Redirection correcte' : '❌ Redirection incorrecte'}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="user-info">
+                                <div><strong>${user.name}</strong></div>
+                                <div class="error">❌ Connexion échouée: ${data.message || 'Inconnue'}</div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    html += `
+                        <div class="user-info">
+                            <div><strong>${user.name}</strong></div>
+                            <div class="error">❌ Erreur réseau: ${error.message}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            resultDiv.innerHTML = html;
+        }
+
+        async function testGerantAPI() {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.innerHTML = '⏳ Test accès API gérant...';
+
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant disponible. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                // Test accès aux statistiques gérant
+                const statsResponse = await fetch('http://localhost:8000/api/gerant/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${gerantToken}`
+                    }
+                });
+
+                if (statsResponse.ok) {
+                    const statsData = await statsResponse.json();
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API gérant accessible</div>
+                        <div class="user-info">
+                            <div><strong>Statistiques récupérées:</strong></div>
+                            <div>Chiffre d'affaires: ${statsData.total_revenue || 'N/A'} F</div>
+                            <div>Commandes: ${statsData.total_orders || 'N/A'}</div>
+                            <div>Clients: ${statsData.total_customers || 'N/A'}</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API gérant: ${statsResponse.status}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau API: ${error.message}</div>`;
+            }
+        }
+
+        async function simulateFrontendLogin() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.innerHTML = '⏳ Simulation connexion frontend...';
+
+            try {
+                // Simuler la connexion comme le fait le frontend
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'gerant@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    // Simuler la logique de redirection du frontend
+                    const dashboards = {
+                        student: 'student-dashboard',
+                        employee: 'employee-dashboard',
+                        gerant: 'gerant-dashboard',
+                        admin: 'admin-dashboard'
+                    };
+
+                    const expectedDashboard = dashboards[data.user.role] || 'home';
+
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Simulation frontend réussie</div>
+                        <div class="user-info">
+                            <div><strong>Utilisateur connecté:</strong> ${data.user.name}</div>
+                            <div><strong>Rôle:</strong> ${data.user.role}</div>
+                            <div><strong>Dashboard sélectionné:</strong> ${expectedDashboard}</div>
+                            <div><strong>Redirection correcte:</strong> ${expectedDashboard === 'gerant-dashboard' ? '✅ Oui' : '❌ Non'}</div>
+                        </div>
+                        <div class="info">
+                            <strong>Note:</strong> Le frontend devrait maintenant rediriger vers 'gerant-dashboard' au lieu de 'manager-dashboard'
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur connexion: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🔧 Test Connexion Gérant - Correction chargé');
+        };
+    </script>
+</body>
+</html>

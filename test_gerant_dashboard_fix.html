@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard Gérant - Correction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #17a2b8; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .user-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .api-test {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Dashboard Gérant - Correction</h1>
+        <p class="info">Test du dashboard gérant avec le service correct</p>
+        
+        <div class="test-section">
+            <h3>1️⃣ Connexion Gérant</h3>
+            <button class="btn" onclick="testGerantLogin()">Se connecter comme gérant</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2️⃣ Test API Gérant - Statistiques</h3>
+            <button class="btn" onclick="testGerantStats()">Tester /gerant/stats</button>
+            <div id="statsResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3️⃣ Test API Gérant - Commandes</h3>
+            <button class="btn" onclick="testGerantOrders()">Tester /gerant/orders/supervise</button>
+            <div id="ordersResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4️⃣ Test API Gérant - Réclamations</h3>
+            <button class="btn" onclick="testGerantComplaints()">Tester /gerant/complaints</button>
+            <div id="complaintsResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5️⃣ Test API Gérant - Employés</h3>
+            <button class="btn" onclick="testGerantEmployees()">Tester /gerant/employees</button>
+            <div id="employeesResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>6️⃣ Simulation Frontend - Service Gérant</h3>
+            <button class="btn" onclick="simulateFrontendGerant()">Simuler chargement dashboard</button>
+            <div id="frontendResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let gerantToken = '';
+
+        async function testGerantLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.innerHTML = '⏳ Connexion gérant...';
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'gerant@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.token) {
+                    gerantToken = data.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Gérant connecté</div>
+                        <div class="user-info">
+                            <div><strong>Nom:</strong> ${data.user.name}</div>
+                            <div><strong>Email:</strong> ${data.user.email}</div>
+                            <div><strong>Rôle:</strong> ${data.user.role}</div>
+                            <div><strong>Token:</strong> ${data.token.substring(0, 20)}...</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testGerantStats() {
+            const resultDiv = document.getElementById('statsResult');
+            resultDiv.innerHTML = '⏳ Test API statistiques gérant...';
+            
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant. Connectez-vous d\'abord.</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/gerant/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${gerantToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API statistiques gérant accessible</div>
+                        <div class="api-test">
+                            <div><strong>Période:</strong> ${data.period || 'N/A'}</div>
+                            <div><strong>Commandes totales:</strong> ${data.orders?.total || 0}</div>
+                            <div><strong>Chiffre d'affaires:</strong> ${data.orders?.revenue || 0} F</div>
+                            <div><strong>Réclamations:</strong> ${data.complaints?.total || 0}</div>
+                            <div><strong>Points fidélité distribués:</strong> ${data.loyalty_program?.total_points_distributed || 0}</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testGerantOrders() {
+            const resultDiv = document.getElementById('ordersResult');
+            resultDiv.innerHTML = '⏳ Test API commandes gérant...';
+            
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant. Connectez-vous d\'abord.</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/gerant/orders/supervise', {
+                    headers: {
+                        'Authorization': `Bearer ${gerantToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const orders = data.orders || [];
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API commandes gérant accessible</div>
+                        <div class="api-test">
+                            <div><strong>Commandes trouvées:</strong> ${orders.length}</div>
+                            ${orders.length > 0 ? `
+                                <div><strong>Dernière commande:</strong> #${orders[0].id} - ${orders[0].status} - ${orders[0].total_amount} F</div>
+                            ` : '<div>Aucune commande trouvée</div>'}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testGerantComplaints() {
+            const resultDiv = document.getElementById('complaintsResult');
+            resultDiv.innerHTML = '⏳ Test API réclamations gérant...';
+            
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant. Connectez-vous d\'abord.</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/gerant/complaints', {
+                    headers: {
+                        'Authorization': `Bearer ${gerantToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const complaints = data.complaints || [];
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API réclamations gérant accessible</div>
+                        <div class="api-test">
+                            <div><strong>Réclamations trouvées:</strong> ${complaints.length}</div>
+                            ${complaints.length > 0 ? `
+                                <div><strong>Dernière réclamation:</strong> ${complaints[0].subject} - ${complaints[0].status}</div>
+                            ` : '<div>Aucune réclamation trouvée</div>'}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testGerantEmployees() {
+            const resultDiv = document.getElementById('employeesResult');
+            resultDiv.innerHTML = '⏳ Test API employés gérant...';
+            
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant. Connectez-vous d\'abord.</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/gerant/employees', {
+                    headers: {
+                        'Authorization': `Bearer ${gerantToken}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const employees = data.employees || [];
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API employés gérant accessible</div>
+                        <div class="api-test">
+                            <div><strong>Employés trouvés:</strong> ${employees.length}</div>
+                            ${employees.length > 0 ? `
+                                <div><strong>Premier employé:</strong> ${employees[0].name} - ${employees[0].email}</div>
+                            ` : '<div>Aucun employé trouvé</div>'}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function simulateFrontendGerant() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.innerHTML = '⏳ Simulation chargement dashboard gérant...';
+            
+            if (!gerantToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token gérant. Connectez-vous d\'abord.</div>';
+                return;
+            }
+            
+            try {
+                // Simuler le chargement comme le fait le frontend
+                const [statsResponse, ordersResponse, complaintsResponse] = await Promise.all([
+                    fetch('http://localhost:8000/api/gerant/stats', {
+                        headers: { 'Authorization': `Bearer ${gerantToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/gerant/orders/supervise', {
+                        headers: { 'Authorization': `Bearer ${gerantToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/gerant/complaints', {
+                        headers: { 'Authorization': `Bearer ${gerantToken}` }
+                    })
+                ]);
+                
+                const [statsData, ordersData, complaintsData] = await Promise.all([
+                    statsResponse.json(),
+                    ordersResponse.json(),
+                    complaintsResponse.json()
+                ]);
+                
+                let html = '<div class="success">✅ Simulation frontend réussie</div>';
+                
+                // Statistiques
+                if (statsResponse.ok) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>📊 Statistiques:</strong> OK</div>
+                            <div>Commandes: ${statsData.orders?.total || 0}</div>
+                            <div>Chiffre d'affaires: ${statsData.orders?.revenue || 0} F</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>📊 Statistiques:</strong> ❌ Erreur</div></div>';
+                }
+                
+                // Commandes
+                if (ordersResponse.ok) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>📦 Commandes:</strong> OK (${ordersData.orders?.length || 0} trouvées)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>📦 Commandes:</strong> ❌ Erreur</div></div>';
+                }
+                
+                // Réclamations
+                if (complaintsResponse.ok) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>📝 Réclamations:</strong> OK (${complaintsData.complaints?.length || 0} trouvées)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>📝 Réclamations:</strong> ❌ Erreur</div></div>';
+                }
+                
+                html += `
+                    <div class="info">
+                        <strong>🎯 Conclusion:</strong> Le dashboard gérant devrait maintenant fonctionner correctement avec le service GerantService !
+                    </div>
+                `;
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur simulation: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-connexion au chargement
+        window.onload = function() {
+            console.log('🔧 Test Dashboard Gérant - Correction chargé');
+        };
+    </script>
+</body>
+</html>

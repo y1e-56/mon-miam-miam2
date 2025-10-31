@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Debug Frontend - Mon Miam Miam</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-box { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        .warning { border-left: 4px solid #ff9800; }
+        button { background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1976D2; }
+        .result { background: #f5f5f5; padding: 15px; border-radius: 4px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .loading { color: #666; }
+        .error-text { color: #f44336; }
+        .success-text { color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Frontend - Mon Miam Miam</h1>
+        
+        <div class="test-box">
+            <h3>1. Test de Connexion Frontend</h3>
+            <button onclick="testFrontendConnection()">Tester Connexion</button>
+            <div id="frontendResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-box">
+            <h3>2. Test des APIs depuis le Frontend</h3>
+            <button onclick="testAPIsFromFrontend()">Tester APIs</button>
+            <div id="apiResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-box">
+            <h3>3. Test de CORS</h3>
+            <button onclick="testCORS()">Tester CORS</button>
+            <div id="corsResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-box">
+            <h3>4. Test de Console JavaScript</h3>
+            <button onclick="testConsole()">Tester Console</button>
+            <div id="consoleResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-box">
+            <h3>5. Test Complet</h3>
+            <button onclick="runCompleteTest()">Lancer Test Complet</button>
+            <div id="completeResult" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const FRONTEND_URL = 'http://localhost:3000';
+
+        async function testFrontendConnection() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="loading">🔄 Test de connexion frontend...</span>';
+
+            try {
+                const response = await fetch(FRONTEND_URL);
+                if (response.ok) {
+                    const html = await response.text();
+                    const hasReact = html.includes('react') || html.includes('React') || html.includes('__REACT_DEVTOOLS_GLOBAL_HOOK__');
+                    const hasVite = html.includes('vite') || html.includes('Vite');
+                    
+                    resultDiv.innerHTML = `<span class="success-text">✅ Frontend accessible !</span>
+URL: ${FRONTEND_URL}
+Status: ${response.status}
+Taille: ${html.length} caractères
+React détecté: ${hasReact ? 'Oui' : 'Non'}
+Vite détecté: ${hasVite ? 'Oui' : 'Non'}
+Headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2)}`;
+                    resultDiv.parentElement.className = 'test-box success';
+                } else {
+                    resultDiv.innerHTML = `<span class="error-text">❌ Erreur Frontend: ${response.status} ${response.statusText}</span>`;
+                    resultDiv.parentElement.className = 'test-box error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error-text">❌ Erreur de connexion: ${error.message}</span>`;
+                resultDiv.parentElement.className = 'test-box error';
+            }
+        }
+
+        async function testAPIsFromFrontend() {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="loading">🔄 Test des APIs depuis le frontend...</span>';
+
+            const tests = [
+                { name: 'Menu API', url: `${API_BASE}/menus` },
+                { name: 'Promotions API', url: `${API_BASE}/promotions/active` },
+                { name: 'Login API', url: `${API_BASE}/login`, method: 'POST', body: { email: 'admin@monmiammiam.com', password: 'password123' } }
+            ];
+
+            let results = '';
+
+            for (const test of tests) {
+                try {
+                    const options = {
+                        method: test.method || 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    };
+
+                    if (test.body) {
+                        options.body = JSON.stringify(test.body);
+                    }
+
+                    const response = await fetch(test.url, options);
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        results += `<span class="success-text">✅ ${test.name}: OK</span>
+Status: ${response.status}
+Données: ${JSON.stringify(data).substring(0, 200)}...
+
+`;
+                    } else {
+                        results += `<span class="error-text">❌ ${test.name}: Erreur ${response.status}</span>
+Message: ${data.message || 'Inconnu'}
+
+`;
+                    }
+                } catch (error) {
+                    results += `<span class="error-text">❌ ${test.name}: ${error.message}</span>
+
+`;
+                }
+            }
+
+            resultDiv.innerHTML = results;
+            resultDiv.parentElement.className = 'test-box success';
+        }
+
+        async function testCORS() {
+            const resultDiv = document.getElementById('corsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="loading">🔄 Test CORS...</span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/menus`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const corsHeader = response.headers.get('Access-Control-Allow-Origin');
+                    resultDiv.innerHTML = `<span class="success-text">✅ CORS configuré !</span>
+Access-Control-Allow-Origin: ${corsHeader || 'Non défini'}
+Status: ${response.status}
+Headers CORS: ${JSON.stringify({
+                        'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                        'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                        'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
+                    }, null, 2)}`;
+                    resultDiv.parentElement.className = 'test-box success';
+                } else {
+                    resultDiv.innerHTML = `<span class="error-text">❌ Erreur CORS: ${response.status}</span>`;
+                    resultDiv.parentElement.className = 'test-box error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error-text">❌ Erreur CORS: ${error.message}</span>`;
+                resultDiv.parentElement.className = 'test-box error';
+            }
+        }
+
+        function testConsole() {
+            const resultDiv = document.getElementById('consoleResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="loading">🔄 Test de la console...</span>';
+
+            // Capturer les erreurs de console
+            const originalError = console.error;
+            const originalWarn = console.warn;
+            const originalLog = console.log;
+
+            let consoleMessages = [];
+
+            console.error = function(...args) {
+                consoleMessages.push('ERROR: ' + args.join(' '));
+                originalError.apply(console, args);
+            };
+
+            console.warn = function(...args) {
+                consoleMessages.push('WARN: ' + args.join(' '));
+                originalWarn.apply(console, args);
+            };
+
+            console.log = function(...args) {
+                consoleMessages.push('LOG: ' + args.join(' '));
+                originalLog.apply(console, args);
+            };
+
+            // Test de quelques opérations
+            try {
+                console.log('Test de log');
+                console.warn('Test de warning');
+                console.error('Test d\'erreur');
+                
+                // Test de fetch
+                fetch(API_BASE + '/menus').then(response => {
+                    console.log('Fetch test réussi:', response.status);
+                }).catch(error => {
+                    console.error('Fetch test échoué:', error.message);
+                });
+
+                setTimeout(() => {
+                    resultDiv.innerHTML = `<span class="success-text">✅ Console fonctionnelle !</span>
+Messages capturés:
+${consoleMessages.join('\n')}
+
+Console disponible: ${typeof console !== 'undefined' ? 'Oui' : 'Non'}
+Fetch disponible: ${typeof fetch !== 'undefined' ? 'Oui' : 'Non'}
+LocalStorage disponible: ${typeof localStorage !== 'undefined' ? 'Oui' : 'Non'}`;
+                    resultDiv.parentElement.className = 'test-box success';
+
+                    // Restaurer les fonctions originales
+                    console.error = originalError;
+                    console.warn = originalWarn;
+                    console.log = originalLog;
+                }, 2000);
+
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error-text">❌ Erreur console: ${error.message}</span>`;
+                resultDiv.parentElement.className = 'test-box error';
+            }
+        }
+
+        async function runCompleteTest() {
+            const resultDiv = document.getElementById('completeResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<span class="loading">🔄 Test complet en cours...</span>';
+
+            let allResults = '🔍 RÉSULTATS DU TEST COMPLET\n\n';
+
+            // Test 1: Frontend
+            allResults += '1. FRONTEND:\n';
+            try {
+                const frontendResponse = await fetch(FRONTEND_URL);
+                allResults += `   Status: ${frontendResponse.status}\n`;
+                allResults += `   Accessible: ${frontendResponse.ok ? 'Oui' : 'Non'}\n`;
+            } catch (error) {
+                allResults += `   Erreur: ${error.message}\n`;
+            }
+
+            // Test 2: Backend
+            allResults += '\n2. BACKEND:\n';
+            try {
+                const backendResponse = await fetch(`${API_BASE}/menus`);
+                allResults += `   Status: ${backendResponse.status}\n`;
+                allResults += `   Accessible: ${backendResponse.ok ? 'Oui' : 'Non'}\n`;
+            } catch (error) {
+                allResults += `   Erreur: ${error.message}\n`;
+            }
+
+            // Test 3: Auth
+            allResults += '\n3. AUTHENTIFICATION:\n';
+            try {
+                const authResponse = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: 'admin@monmiammiam.com', password: 'password123' })
+                });
+                allResults += `   Status: ${authResponse.status}\n`;
+                allResults += `   Accessible: ${authResponse.ok ? 'Oui' : 'Non'}\n`;
+            } catch (error) {
+                allResults += `   Erreur: ${error.message}\n`;
+            }
+
+            // Test 4: CORS
+            allResults += '\n4. CORS:\n';
+            try {
+                const corsResponse = await fetch(`${API_BASE}/menus`);
+                const corsHeader = corsResponse.headers.get('Access-Control-Allow-Origin');
+                allResults += `   CORS Header: ${corsHeader || 'Non défini'}\n`;
+                allResults += `   CORS OK: ${corsHeader ? 'Oui' : 'Non'}\n`;
+            } catch (error) {
+                allResults += `   Erreur: ${error.message}\n`;
+            }
+
+            allResults += '\n✅ Test complet terminé !';
+            resultDiv.innerHTML = allResults;
+            resultDiv.parentElement.className = 'test-box success';
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🔍 Debug Frontend chargé');
+            console.log('API Base:', API_BASE);
+            console.log('Frontend URL:', FRONTEND_URL);
+        };
+    </script>
+</body>
+</html>

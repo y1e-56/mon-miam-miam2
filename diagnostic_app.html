@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic - Mon Miam Miam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            background: #007bff;
+            color: white;
+        }
+        .btn:hover { background: #0056b3; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Diagnostic - Mon Miam Miam</h1>
+        <p>Ce script diagnostique les problèmes potentiels de l'application.</p>
+
+        <div id="results"></div>
+
+        <div>
+            <button class="btn" onclick="runDiagnostics()">🚀 Lancer le diagnostic</button>
+            <button class="btn" onclick="clearResults()">🗑️ Effacer</button>
+        </div>
+
+        <div id="log" class="log" style="display: none;"></div>
+    </div>
+
+    <script>
+        let logContent = '';
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logContent += `[${timestamp}] ${message}\n`;
+            document.getElementById('log').textContent = logContent;
+            document.getElementById('log').style.display = 'block';
+        }
+
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            logContent = '';
+            document.getElementById('log').style.display = 'none';
+        }
+
+        async function runDiagnostics() {
+            clearResults();
+            log('Début du diagnostic...');
+
+            // Test 1: Vérifier la connectivité réseau
+            addResult('1️⃣ Test de connectivité réseau...', 'info');
+            try {
+                const response = await fetch('http://localhost:3001', {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                });
+                addResult('✅ Serveur frontend accessible sur le port 3001', 'success');
+                log('Serveur frontend accessible');
+            } catch (error) {
+                addResult('❌ Serveur frontend inaccessible sur le port 3001', 'error');
+                log('Erreur serveur frontend: ' + error.message);
+            }
+
+            // Test 2: Vérifier l'API backend
+            addResult('2️⃣ Test de l\'API backend...', 'info');
+            try {
+                const response = await fetch('http://localhost:8000/api/menus');
+                if (response.ok) {
+                    addResult('✅ API backend accessible', 'success');
+                    log('API backend accessible');
+                } else {
+                    addResult(`⚠️ API backend répond avec le statut: ${response.status}`, 'warning');
+                    log('API backend statut: ' + response.status);
+                }
+            } catch (error) {
+                addResult('❌ API backend inaccessible', 'error');
+                log('Erreur API backend: ' + error.message);
+            }
+
+            // Test 3: Vérifier les erreurs JavaScript
+            addResult('3️⃣ Test des erreurs JavaScript...', 'info');
+            const originalError = window.onerror;
+            let jsErrors = [];
+
+            window.onerror = function(message, source, lineno, colno, error) {
+                jsErrors.push({
+                    message: message,
+                    source: source,
+                    line: lineno,
+                    column: colno,
+                    error: error
+                });
+                log('Erreur JS: ' + message + ' à la ligne ' + lineno);
+            };
+
+            // Attendre un peu pour capturer les erreurs
+            setTimeout(() => {
+                if (jsErrors.length === 0) {
+                    addResult('✅ Aucune erreur JavaScript détectée', 'success');
+                } else {
+                    addResult(`❌ ${jsErrors.length} erreur(s) JavaScript détectée(s)`, 'error');
+                    jsErrors.forEach((error, index) => {
+                        addResult(`   Erreur ${index + 1}: ${error.message} (ligne ${error.line})`, 'error');
+                    });
+                }
+                window.onerror = originalError;
+            }, 2000);
+
+            // Test 4: Vérifier les dépendances
+            addResult('4️⃣ Test des dépendances...', 'info');
+            const requiredAPIs = [
+                'fetch',
+                'localStorage',
+                'JSON',
+                'Promise'
+            ];
+
+            let missingAPIs = [];
+            requiredAPIs.forEach(api => {
+                if (typeof window[api] === 'undefined') {
+                    missingAPIs.push(api);
+                }
+            });
+
+            if (missingAPIs.length === 0) {
+                addResult('✅ Toutes les APIs requises sont disponibles', 'success');
+            } else {
+                addResult(`❌ APIs manquantes: ${missingAPIs.join(', ')}`, 'error');
+            }
+
+            // Test 5: Vérifier la console
+            addResult('5️⃣ Test de la console...', 'info');
+            const originalLog = console.log;
+            const originalConsoleError = console.error;
+            const originalWarn = console.warn;
+
+            let consoleMessages = [];
+
+            console.log = function(...args) {
+                consoleMessages.push('LOG: ' + args.join(' '));
+                originalLog.apply(console, args);
+            };
+
+            console.error = function(...args) {
+                consoleMessages.push('ERROR: ' + args.join(' '));
+                originalConsoleError.apply(console, args);
+            };
+
+            console.warn = function(...args) {
+                consoleMessages.push('WARN: ' + args.join(' '));
+                originalWarn.apply(console, args);
+            };
+
+            setTimeout(() => {
+                if (consoleMessages.length === 0) {
+                    addResult('ℹ️ Aucun message de console récent', 'info');
+                } else {
+                    addResult(`ℹ️ ${consoleMessages.length} message(s) de console`, 'info');
+                    consoleMessages.slice(-5).forEach(msg => {
+                        addResult(`   ${msg}`, 'info');
+                    });
+                }
+
+                // Restaurer les fonctions originales
+                console.log = originalLog;
+                console.error = originalConsoleError;
+                console.warn = originalWarn;
+            }, 3000);
+
+            // Test 6: Vérifier le localStorage
+            addResult('6️⃣ Test du localStorage...', 'info');
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                addResult('✅ localStorage fonctionne', 'success');
+            } catch (error) {
+                addResult('❌ localStorage non disponible', 'error');
+                log('Erreur localStorage: ' + error.message);
+            }
+
+            addResult('🏁 Diagnostic terminé !', 'info');
+            log('Diagnostic terminé');
+        }
+
+        // Démarrer automatiquement le diagnostic
+        window.onload = function() {
+            setTimeout(runDiagnostics, 1000);
+        };
+    </script>
+</body>
+</html>

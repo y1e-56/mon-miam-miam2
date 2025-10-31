@@ -1,0 +1,16 @@
+%% Mermaid sequence diagram for payment webhook flow
+sequenceDiagram
+    participant Provider
+    participant API as MonMiam/API
+    participant PaymentController
+    participant DB as Database
+    participant Worker as Queue Worker
+    participant Email as Mailer
+
+    Provider->>API: POST /api/payments/webhook (payload + X-PAYMENT-TOKEN)
+    API->>PaymentController: route -> webhook(Request)
+    PaymentController-->>DB: create Payment record (order_id, amount, status, provider_reference, metadata)
+    PaymentController-->>DB: if success -> update Order.payment_status = 'paid'
+    PaymentController->>Worker: dispatch SendOrderConfirmationJob(order)
+    Worker->>Email: send confirmation to user
+    PaymentController-->>Provider: 200 OK (Webhook processed)

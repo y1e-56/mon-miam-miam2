@@ -1,0 +1,171 @@
+openapi: 3.0.3
+info:
+  title: Mon Miam Miam API
+  version: "1.0.0"
+  description: API pour gestion de menu, panier, commandes, promotions, parrainage et paiements.
+servers:
+  - url: http://localhost:8000
+    description: Local development
+paths:
+  /api/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+  /api/login:
+    post:
+      summary: Authenticate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: token
+  /api/menu:
+    get:
+      summary: List menu items
+      responses:
+        '200':
+          description: OK
+  /api/cart:
+    post:
+      summary: Add item to cart
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                menu_item_id:
+                  type: integer
+                quantity:
+                  type: integer
+      responses:
+        '201':
+          description: Created
+  /api/orders:
+    post:
+      summary: Place an order from cart
+      security:
+        - sanctum: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                promo_code:
+                  type: string
+      responses:
+        '201':
+          description: Order created
+  /api/payments:
+    post:
+      summary: Create a payment (authenticated)
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: Payment stored
+  /api/payments/webhook:
+    post:
+      summary: Payment provider webhook (public)
+      parameters:
+        - in: header
+          name: X-PAYMENT-TOKEN
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentWebhookPayload'
+      responses:
+        '200':
+          description: Webhook processed
+        '401':
+          description: Invalid token
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    PaymentRequest:
+      type: object
+      required: [order_id, amount, payment_method]
+      properties:
+        order_id:
+          type: integer
+        amount:
+          type: number
+          format: float
+        payment_method:
+          type: string
+        payer_name:
+          type: string
+        status:
+          type: string
+        provider_reference:
+          type: string
+        metadata:
+          type: object
+    PaymentWebhookPayload:
+      type: object
+      required: [order_id, status]
+      properties:
+        order_id:
+          type: integer
+        amount:
+          type: number
+          format: float
+        status:
+          type: string
+        provider_reference:
+          type: string
+        payer_name:
+          type: string
+        payment_method:
+          type: string
+        metadata:
+          type: object

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Mini-jeux - Mon Miam Miam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            background: #007bff;
+            color: white;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn:disabled { background: #6c757d; cursor: not-allowed; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎮 Test des Mini-jeux</h1>
+        <p>Testez les mini-jeux et leur communication avec le backend.</p>
+
+        <div id="results"></div>
+
+        <div class="form-group">
+            <label for="email">Email de test :</label>
+            <input type="email" id="email" value="testnew@example.com" placeholder="Email">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Mot de passe :</label>
+            <input type="password" id="password" value="password" placeholder="Mot de passe">
+        </div>
+
+        <div>
+            <button class="btn" onclick="login()">🔐 Se connecter</button>
+            <button class="btn" onclick="testSpinWheel()" id="spinWheelBtn" disabled>🎰 Test Roue</button>
+            <button class="btn" onclick="testChefQuiz()" id="chefQuizBtn" disabled>👨‍🍳 Test Quiz</button>
+            <button class="btn" onclick="testGameHistory()" id="gameHistoryBtn" disabled>📊 Historique</button>
+            <button class="btn" onclick="clearResults()">🗑️ Effacer</button>
+        </div>
+
+        <div id="log" class="log" style="display: none;"></div>
+    </div>
+
+    <script>
+        let authToken = null;
+        let logContent = '';
+
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logContent += `[${timestamp}] ${message}\n`;
+            document.getElementById('log').textContent = logContent;
+            document.getElementById('log').style.display = 'block';
+        }
+
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            logContent = '';
+            document.getElementById('log').style.display = 'none';
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                addResult('❌ Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.token) {
+                    authToken = data.token;
+                    addResult('✅ Connexion réussie', 'success');
+                    log(`Token reçu: ${authToken.substring(0, 20)}...`);
+
+                    // Activer les boutons de test
+                    document.getElementById('spinWheelBtn').disabled = false;
+                    document.getElementById('chefQuizBtn').disabled = false;
+                    document.getElementById('gameHistoryBtn').disabled = false;
+                } else {
+                    addResult(`❌ Erreur de connexion: ${data.message}`, 'error');
+                    log(`Erreur: ${JSON.stringify(data)}`);
+                }
+            } catch (error) {
+                addResult(`❌ Erreur: ${error.message}`, 'error');
+                log(`Erreur: ${error.message}`);
+            }
+        }
+
+        async function testSpinWheel() {
+            if (!authToken) {
+                addResult('❌ Veuillez d\'abord vous connecter', 'error');
+                return;
+            }
+
+            addResult('🎰 Test de la roue de la chance...', 'info');
+            log('Test de la roue de la chance...');
+
+            try {
+                const response = await fetch('http://localhost:8000/api/games/spin-wheel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+                log(`Réponse roue: ${JSON.stringify(data)}`);
+
+                if (response.ok && data.success) {
+                    addResult(`✅ Roue: ${data.message}`, 'success');
+                    addResult(`   Résultat: ${data.result.label} | Points gagnés: ${data.points_won} | Points nets: ${data.net_points}`, 'info');
+                } else {
+                    addResult(`❌ Roue: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Erreur roue: ${error.message}`, 'error');
+                log(`Erreur roue: ${error.message}`);
+            }
+        }
+
+        async function testChefQuiz() {
+            if (!authToken) {
+                addResult('❌ Veuillez d\'abord vous connecter', 'error');
+                return;
+            }
+
+            addResult('👨‍🍳 Test du quiz du chef...', 'info');
+            log('Test du quiz du chef...');
+
+            try {
+                const response = await fetch('http://localhost:8000/api/games/chef-quiz', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        score: 8,
+                        total_questions: 10
+                    })
+                });
+
+                const data = await response.json();
+                log(`Réponse quiz: ${JSON.stringify(data)}`);
+
+                if (response.ok && data.success) {
+                    addResult(`✅ Quiz: ${data.message}`, 'success');
+                    addResult(`   Score: ${data.score}/${data.total_questions} (${data.percentage}%) | Points gagnés: ${data.points_won} | Points nets: ${data.net_points}`, 'info');
+                } else {
+                    addResult(`❌ Quiz: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Erreur quiz: ${error.message}`, 'error');
+                log(`Erreur quiz: ${error.message}`);
+            }
+        }
+
+        async function testGameHistory() {
+            if (!authToken) {
+                addResult('❌ Veuillez d\'abord vous connecter', 'error');
+                return;
+            }
+
+            addResult('📊 Test de l\'historique des jeux...', 'info');
+            log('Test de l\'historique des jeux...');
+
+            try {
+                const response = await fetch('http://localhost:8000/api/games/history', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+                log(`Réponse historique: ${JSON.stringify(data)}`);
+
+                if (response.ok && data.success) {
+                    addResult(`✅ Historique: ${data.history.length} parties trouvées`, 'success');
+                    data.history.forEach((game, index) => {
+                        addResult(`   ${index + 1}. ${game.game_type} - ${game.result} (${game.net_points} pts)`, 'info');
+                    });
+                } else {
+                    addResult(`❌ Historique: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Erreur historique: ${error.message}`, 'error');
+                log(`Erreur historique: ${error.message}`);
+            }
+        }
+    </script>
+</body>
+</html>

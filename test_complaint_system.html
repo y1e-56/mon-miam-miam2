@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Système de Réclamations</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #17a2b8; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-danger { background: #dc3545; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .complaint-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Test Système de Réclamations</h1>
+        <p class="info">Test du système de réclamations des étudiants vers admin/gérant</p>
+
+        <div class="test-section">
+            <h3>1️⃣ Connexion Étudiant</h3>
+            <button class="btn" onclick="testStudentLogin()">Se connecter comme étudiant</button>
+            <div id="studentResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2️⃣ Déposer une Réclamation</h3>
+            <form id="complaintForm">
+                <div class="form-group">
+                    <label>Sujet:</label>
+                    <input type="text" id="subject" value="Test de réclamation" required>
+                </div>
+                <div class="form-group">
+                    <label>Message:</label>
+                    <textarea id="message" rows="4" required>Ceci est un test de réclamation pour vérifier que le système fonctionne correctement.</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Commande (optionnel):</label>
+                    <select id="order_id">
+                        <option value="">Aucune commande spécifique</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Déposer la réclamation</button>
+            </form>
+            <div id="complaintResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3️⃣ Connexion Admin</h3>
+            <button class="btn" onclick="testAdminLogin()">Se connecter comme admin</button>
+            <div id="adminResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4️⃣ Voir les Réclamations (Admin)</h3>
+            <button class="btn" onclick="viewComplaints()">Afficher les réclamations</button>
+            <div id="complaintsList" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5️⃣ Traiter une Réclamation</h3>
+            <div id="resolveSection" style="display: none;">
+                <div class="form-group">
+                    <label>Réponse:</label>
+                    <textarea id="response" rows="3" placeholder="Votre réponse à la réclamation..."></textarea>
+                </div>
+                <button class="btn btn-success" onclick="resolveComplaint()">Traiter la réclamation</button>
+            </div>
+            <div id="resolveResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>6️⃣ Vérifier les Notifications</h3>
+            <button class="btn" onclick="checkNotifications()">Vérifier les notifications</button>
+            <div id="notificationsResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let studentToken = '';
+        let adminToken = '';
+        let currentComplaint = null;
+
+        // Gestion du formulaire de réclamation
+        document.getElementById('complaintForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await submitComplaint();
+        });
+
+        async function testStudentLogin() {
+            const resultDiv = document.getElementById('studentResult');
+            resultDiv.innerHTML = '⏳ Connexion étudiant...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'student@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    studentToken = data.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Étudiant connecté</div>
+                        <div>Nom: ${data.user.name}</div>
+                        <div>Email: ${data.user.email}</div>
+                        <div>Rôle: ${data.user.role}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function submitComplaint() {
+            const resultDiv = document.getElementById('complaintResult');
+            resultDiv.innerHTML = '⏳ Envoi de la réclamation...';
+
+            const complaintData = {
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value,
+                order_id: document.getElementById('order_id').value || null
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api/complaints', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${studentToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(complaintData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentComplaint = data.complaint;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Réclamation envoyée avec succès</div>
+                        <div>ID: ${data.complaint.id}</div>
+                        <div>Sujet: ${data.complaint.subject}</div>
+                        <div>Statut: ${data.complaint.status}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Envoi échoué'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('adminResult');
+            resultDiv.innerHTML = '⏳ Connexion admin...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    adminToken = data.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Admin connecté</div>
+                        <div>Nom: ${data.user.name}</div>
+                        <div>Email: ${data.user.email}</div>
+                        <div>Rôle: ${data.user.role}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function viewComplaints() {
+            const resultDiv = document.getElementById('complaintsList');
+            resultDiv.innerHTML = '⏳ Chargement des réclamations...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/complaints/all', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.complaints) {
+                    let html = `
+                        <h4>Réclamations trouvées (${data.complaints.length})</h4>
+                        <div>Total: ${data.total} | En attente: ${data.pending}</div>
+                    `;
+
+                    data.complaints.forEach(complaint => {
+                        const statusClass = `status-${complaint.status.replace(' ', '')}`;
+                        html += `
+                            <div class="complaint-card">
+                                <div><strong>${complaint.subject}</strong></div>
+                                <div>Par: ${complaint.user?.name || 'Utilisateur inconnu'} (${complaint.user?.email})</div>
+                                <div>Message: ${complaint.message}</div>
+                                <div>Date: ${new Date(complaint.created_at).toLocaleString()}</div>
+                                <div>Statut: <span class="status-badge ${statusClass}">${complaint.status}</span></div>
+                                ${complaint.response ? `<div>Réponse: ${complaint.response}</div>` : ''}
+                                ${complaint.status === 'en attente' ? `
+                                    <button class="btn btn-sm btn-success" onclick="selectComplaint(${complaint.id})">
+                                        Traiter cette réclamation
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Aucune réclamation trouvée</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        function selectComplaint(complaintId) {
+            currentComplaint = { id: complaintId };
+            document.getElementById('resolveSection').style.display = 'block';
+        }
+
+        async function resolveComplaint() {
+            const resultDiv = document.getElementById('resolveResult');
+            resultDiv.innerHTML = '⏳ Traitement de la réclamation...';
+
+            if (!currentComplaint) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucune réclamation sélectionnée</div>';
+                return;
+            }
+
+            const responseText = document.getElementById('response').value;
+            if (!responseText.trim()) {
+                resultDiv.innerHTML = '<div class="error">❌ Veuillez saisir une réponse</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8000/api/complaints/${currentComplaint.id}/resolve`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        response: responseText
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Réclamation traitée avec succès</div>
+                        <div>Réponse: ${data.complaint.response}</div>
+                    `;
+                    document.getElementById('resolveSection').style.display = 'none';
+                    document.getElementById('response').value = '';
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Traitement échoué'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function checkNotifications() {
+            const resultDiv = document.getElementById('notificationsResult');
+            resultDiv.innerHTML = '⏳ Vérification des notifications...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/notifications/unread', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.notifications) {
+                    let html = `
+                        <h4>Notifications (${data.unread_count} non lues)</h4>
+                    `;
+
+                    data.notifications.forEach(notification => {
+                        html += `
+                            <div class="complaint-card">
+                                <div><strong>${notification.title}</strong></div>
+                                <div>${notification.message}</div>
+                                <div>Type: ${notification.type}</div>
+                                <div>Date: ${new Date(notification.created_at).toLocaleString()}</div>
+                                <div>Lu: ${notification.read_at ? 'Oui' : 'Non'}</div>
+                            </div>
+                        `;
+                    });
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = '<div class="info">ℹ️ Aucune notification trouvée</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-connexion au chargement
+        window.onload = function() {
+            console.log('📝 Test Système de Réclamations chargé');
+        };
+    </script>
+</body>
+</html>

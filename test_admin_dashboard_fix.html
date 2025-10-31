@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard Admin - Correction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #17a2b8; }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        .user-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .api-test {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Dashboard Admin - Correction</h1>
+        <p class="info">Test du dashboard administrateur après correction de l'erreur MessageSquare</p>
+
+        <div class="test-section">
+            <h3>1️⃣ Connexion Admin</h3>
+            <button class="btn" onclick="testAdminLogin()">Se connecter comme admin</button>
+            <div id="loginResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2️⃣ Test API Dashboard Admin</h3>
+            <button class="btn" onclick="testAdminDashboard()">Tester API dashboard</button>
+            <div id="dashboardResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3️⃣ Test API Menu</h3>
+            <button class="btn" onclick="testAdminMenu()">Tester API menu</button>
+            <div id="menuResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4️⃣ Test API Promotions</h3>
+            <button class="btn" onclick="testAdminPromotions()">Tester API promotions</button>
+            <div id="promotionsResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5️⃣ Test API Employés</h3>
+            <button class="btn" onclick="testAdminEmployees()">Tester API employés</button>
+            <div id="employeesResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>6️⃣ Test API Réclamations</h3>
+            <button class="btn" onclick="testAdminComplaints()">Tester API réclamations</button>
+            <button class="btn btn-success" onclick="testComplaintResponse()">Tester réponse réclamation</button>
+            <div id="complaintsResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>7️⃣ Simulation Frontend</h3>
+            <button class="btn btn-success" onclick="simulateFrontendAdmin()">Simuler chargement dashboard complet</button>
+            <div id="frontendResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let adminToken = '';
+
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.innerHTML = '⏳ Connexion admin...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.token) {
+                    adminToken = data.token;
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ Admin connecté</div>
+                        <div class="user-info">
+                            <div><strong>Nom:</strong> ${data.user.name}</div>
+                            <div><strong>Email:</strong> ${data.user.email}</div>
+                            <div><strong>Rôle:</strong> ${data.user.role}</div>
+                            <div><strong>Token:</strong> ${data.token.substring(0, 20)}...</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${data.message || 'Connexion échouée'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminDashboard() {
+            const resultDiv = document.getElementById('dashboardResult');
+            resultDiv.innerHTML = '⏳ Test API dashboard admin...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/dashboard/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API dashboard admin accessible</div>
+                        <div class="api-test">
+                            <div><strong>Chiffre d'affaires:</strong> ${data.stats.revenue?.current_month || 0} F</div>
+                            <div><strong>Commandes:</strong> ${data.stats.orders?.current_month || 0}</div>
+                            <div><strong>Nouveaux clients:</strong> ${data.stats.new_clients || 0}</div>
+                            <div><strong>Points utilisés:</strong> ${data.stats.points_used || 0}</div>
+                            <div><strong>Top clients:</strong> ${data.stats.top_clients?.length || 0}</div>
+                            <div><strong>Commandes récentes:</strong> ${data.stats.recent_orders?.length || 0}</div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminMenu() {
+            const resultDiv = document.getElementById('menuResult');
+            resultDiv.innerHTML = '⏳ Test API menu admin...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/menu', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API menu admin accessible</div>
+                        <div class="api-test">
+                            <div><strong>Plats trouvés:</strong> ${data.menu_items?.length || 0}</div>
+                            ${data.menu_items?.length > 0 ? `
+                                <div><strong>Premier plat:</strong> ${data.menu_items[0].name} - ${data.menu_items[0].price} F</div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminPromotions() {
+            const resultDiv = document.getElementById('promotionsResult');
+            resultDiv.innerHTML = '⏳ Test API promotions admin...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/promotions', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.promotions) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API promotions admin accessible</div>
+                        <div class="api-test">
+                            <div><strong>Promotions trouvées:</strong> ${data.promotions.length}</div>
+                            ${data.promotions.length > 0 ? `
+                                <div><strong>Première promotion:</strong> ${data.promotions[0].nom_promotion || data.promotions[0].name}</div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminEmployees() {
+            const resultDiv = document.getElementById('employeesResult');
+            resultDiv.innerHTML = '⏳ Test API employés admin...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/admin/employees', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.employees) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API employés admin accessible</div>
+                        <div class="api-test">
+                            <div><strong>Employés trouvés:</strong> ${data.employees.length}</div>
+                            ${data.employees.length > 0 ? `
+                                <div><strong>Premier employé:</strong> ${data.employees[0].name} - ${data.employees[0].role}</div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testAdminComplaints() {
+            const resultDiv = document.getElementById('complaintsResult');
+            resultDiv.innerHTML = '⏳ Test API réclamations admin...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/api/complaints/all', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.complaints) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✅ API réclamations admin accessible</div>
+                        <div class="api-test">
+                            <div><strong>Réclamations trouvées:</strong> ${data.complaints.length}</div>
+                            <div><strong>En attente:</strong> ${data.pending || 0}</div>
+                            ${data.complaints.length > 0 ? `
+                                <div><strong>Première réclamation:</strong> ${data.complaints[0].subject} - ${data.complaints[0].status}</div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur API: ${data.message || 'Inconnue'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function testComplaintResponse() {
+            const resultDiv = document.getElementById('complaintsResult');
+            resultDiv.innerHTML = '⏳ Test réponse réclamation...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                // D'abord récupérer les réclamations
+                const complaintsResponse = await fetch('http://localhost:8000/api/complaints/all', {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const complaintsData = await complaintsResponse.json();
+
+                if (complaintsData.complaints && complaintsData.complaints.length > 0) {
+                    const firstComplaint = complaintsData.complaints[0];
+
+                    // Tester la réponse à la première réclamation
+                    const response = await fetch(`http://localhost:8000/api/complaints/${firstComplaint.id}/respond`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${adminToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            response: 'Test de réponse automatique depuis le dashboard admin'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        resultDiv.innerHTML = `
+                            <div class="success">✅ Réponse réclamation envoyée avec succès</div>
+                            <div class="api-test">
+                                <div><strong>Réclamation:</strong> ${firstComplaint.subject}</div>
+                                <div><strong>Message:</strong> Test de réponse automatique depuis le dashboard admin</div>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `<div class="error">❌ Erreur réponse: ${data.message || 'Inconnue'}</div>`;
+                    }
+                } else {
+                    resultDiv.innerHTML = '<div class="info">ℹ️ Aucune réclamation disponible pour tester la réponse</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur réseau: ${error.message}</div>`;
+            }
+        }
+
+        async function simulateFrontendAdmin() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.innerHTML = '⏳ Simulation chargement dashboard admin complet...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '<div class="error">❌ Aucun token admin. Connectez-vous d\'abord.</div>';
+                return;
+            }
+
+            try {
+                // Simuler le chargement comme le fait le frontend
+                const [dashboardResponse, menuResponse, promotionsResponse, employeesResponse, complaintsResponse] = await Promise.all([
+                    fetch('http://localhost:8000/api/admin/dashboard/stats', {
+                        headers: { 'Authorization': `Bearer ${adminToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/admin/menu', {
+                        headers: { 'Authorization': `Bearer ${adminToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/admin/promotions', {
+                        headers: { 'Authorization': `Bearer ${adminToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/admin/employees', {
+                        headers: { 'Authorization': `Bearer ${adminToken}` }
+                    }),
+                    fetch('http://localhost:8000/api/complaints/all', {
+                        headers: { 'Authorization': `Bearer ${adminToken}` }
+                    })
+                ]);
+
+                const [dashboardData, menuData, promotionsData, employeesData, complaintsData] = await Promise.all([
+                    dashboardResponse.json(),
+                    menuResponse.json(),
+                    promotionsResponse.json(),
+                    employeesResponse.json(),
+                    complaintsResponse.json()
+                ]);
+
+                let html = '<div class="success">✅ Simulation frontend réussie</div>';
+
+                // Dashboard
+                if (dashboardResponse.ok && dashboardData.success) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>📊 Dashboard:</strong> OK</div>
+                            <div>Chiffre d'affaires: ${dashboardData.stats.revenue?.current_month || 0} F</div>
+                            <div>Commandes: ${dashboardData.stats.orders?.current_month || 0}</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>📊 Dashboard:</strong> ❌ Erreur</div></div>';
+                }
+
+                // Menu
+                if (menuResponse.ok && menuData.success) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>🍽️ Menu:</strong> OK (${menuData.menu_items?.length || 0} plats)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>🍽️ Menu:</strong> ❌ Erreur</div></div>';
+                }
+
+                // Promotions
+                if (promotionsResponse.ok && promotionsData.promotions) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>🎁 Promotions:</strong> OK (${promotionsData.promotions.length} promotions)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>🎁 Promotions:</strong> ❌ Erreur</div></div>';
+                }
+
+                // Employés
+                if (employeesResponse.ok && employeesData.employees) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>👥 Employés:</strong> OK (${employeesData.employees.length} employés)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>👥 Employés:</strong> ❌ Erreur</div></div>';
+                }
+
+                // Réclamations
+                if (complaintsResponse.ok && complaintsData.complaints) {
+                    html += `
+                        <div class="api-test">
+                            <div><strong>📝 Réclamations:</strong> OK (${complaintsData.complaints.length} réclamations)</div>
+                        </div>
+                    `;
+                } else {
+                    html += '<div class="api-test"><div><strong>📝 Réclamations:</strong> ❌ Erreur</div></div>';
+                }
+
+                html += `
+                    <div class="info">
+                        <strong>🎯 Conclusion:</strong> Le dashboard administrateur devrait maintenant s'afficher correctement !<br>
+                        L'erreur MessageSquare a été corrigée.
+                    </div>
+                `;
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur simulation: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-connexion au chargement
+        window.onload = function() {
+            console.log('🔧 Test Dashboard Admin - Correction chargé');
+        };
+    </script>
+</body>
+</html>

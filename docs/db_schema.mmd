@@ -1,0 +1,76 @@
+%% Mermaid ER diagram for Mon Miam Miam core models
+%% Render with Mermaid (e.g. mermaid.live or VS Code Mermaid preview)
+erDiagram
+    USERS {
+        bigint id PK
+        string name
+        string email
+        string referral_code
+        int loyalty_points
+        timestamps
+    }
+
+    MENU_ITEMS {
+        bigint id PK
+        string name
+        decimal price
+        text description
+        timestamps
+    }
+
+    CARTS {
+        bigint id PK
+        bigint user_id FK
+        bigint menu_item_id FK
+        int quantity
+        timestamps
+    }
+
+    ORDERS {
+        bigint id PK
+        bigint user_id FK
+        decimal total_amount
+        string status
+        string payment_status
+        string promo_code
+        decimal discount_amount
+        timestamps
+    }
+
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint menu_item_id FK
+        int quantity
+        decimal price
+        timestamps
+    }
+
+    PAYMENTS {
+        bigint id PK
+        bigint order_id FK
+        decimal amount
+        string payment_method
+        string payer_name
+        string status
+        string provider_reference
+        json metadata
+        timestamps
+    }
+
+    PROMOTIONS {
+        bigint id PK
+        string code
+        decimal discount_amount
+        date date_debut
+        date date_fin
+        timestamps
+    }
+
+    USERS ||--o{ CARTS : has
+    MENU_ITEMS ||--o{ CARTS : contains
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    MENU_ITEMS ||--o{ ORDER_ITEMS : includes
+    ORDERS ||--o{ PAYMENTS : has
+    PROMOTIONS ||--o{ ORDERS : applied_to

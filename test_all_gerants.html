@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👥 Test Tous les Gérants - Mon Miam Miam</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .gerant-card {
+            border-left: 4px solid #28a745;
+            margin-bottom: 15px;
+        }
+        .btn-test {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin: 2px;
+        }
+        .btn-test:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        .result-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            min-height: 100px;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">👥 Test Tous les Gérants</h1>
+        <p class="text-center text-muted mb-5">
+            Vérification que tous les gérants créés par l'admin ont accès aux fonctionnalités
+        </p>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h3>🔐 Gérants Disponibles</h3>
+                <div id="gerants-list">
+                    <p class="text-muted">Chargement des gérants...</p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h3>🧪 Tests de Fonctionnalités</h3>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Test Sélectionné :</h5>
+                        <div id="selected-gerant" class="alert alert-info">
+                            Aucun gérant sélectionné
+                        </div>
+                        <button class="btn btn-test" onclick="testGerantLogin()" id="test-login-btn" disabled>
+                            🔐 Tester Connexion
+                        </button>
+                        <button class="btn btn-test" onclick="testGerantAPI()" id="test-api-btn" disabled>
+                            🔗 Tester API
+                        </button>
+                        <button class="btn btn-test" onclick="testGerantDashboard()" id="test-dashboard-btn" disabled>
+                            📊 Ouvrir Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <h3>📊 Résultats des Tests</h3>
+            <div id="test-results" class="result-area">
+                <p class="text-muted text-center">
+                    Sélectionnez un gérant pour commencer les tests...
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>🔍 Détails de la Requête</h3>
+            <div id="request-details" class="code-block">
+                En attente d'un test...
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <h3>📥 Réponse du Serveur</h3>
+            <div id="response-details" class="code-block">
+                En attente d'un test...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+        let adminToken = null;
+        let selectedGerant = null;
+        let gerantToken = null;
+
+        // Liste des gérants à tester
+        const gerants = [
+            { email: 'gerant@monmiammiam.com', password: 'password123', name: 'Gérant Restaurant' },
+            { email: 'gerant.admin@test.com', password: 'password123', name: 'Gérant Test Admin' },
+            { email: 'gerant.test@monmiammiam.com', password: 'password123', name: 'Gérant Test' },
+            { email: 'gerant.frontend@monmiammiam.com', password: 'password123', name: 'Gérant Frontend Test' },
+            { email: 'gerant.systeme@monmiammiam.com', password: 'password123', name: 'Gérant Système Test' },
+            { email: 'gerant.route@monmiammiam.com', password: 'password123', name: 'Gérant Route Test' },
+            { email: 'gerant.final@monmiammiam.com', password: 'password123', name: 'Gérant Final Test' },
+            { email: 'gerant.verification@monmiammiam.com', password: 'password123', name: 'Gérant Vérification Finale' },
+            { email: 'jean.dupont@monmiammiam.com', password: 'password123', name: 'Jean Dupont' }
+        ];
+
+        function updateResults(message, isSuccess = false, requestData = null, responseData = null) {
+            const resultsDiv = document.getElementById('test-results');
+            const className = isSuccess ? 'alert-success' : 'alert-danger';
+            const icon = isSuccess ? '✅' : '❌';
+
+            resultsDiv.className = `alert ${className}`;
+            resultsDiv.innerHTML = `
+                <h5>${icon} ${message}</h5>
+                ${responseData ? `
+                    <div class="mt-3">
+                        <strong>Données reçues:</strong>
+                        <pre class="mt-2">${JSON.stringify(responseData, null, 2)}</pre>
+                    </div>
+                ` : ''}
+            `;
+
+            if (requestData) {
+                document.getElementById('request-details').textContent =
+                    JSON.stringify(requestData, null, 2);
+            }
+
+            if (responseData) {
+                document.getElementById('response-details').textContent =
+                    JSON.stringify(responseData, null, 2);
+            }
+        }
+
+        function selectGerant(gerant) {
+            selectedGerant = gerant;
+            document.getElementById('selected-gerant').innerHTML = `
+                <strong>${gerant.name}</strong><br>
+                <small>Email: ${gerant.email}</small>
+            `;
+            document.getElementById('test-login-btn').disabled = false;
+            document.getElementById('test-api-btn').disabled = false;
+            document.getElementById('test-dashboard-btn').disabled = false;
+            updateResults(`Gérant sélectionné: ${gerant.name}`, true);
+        }
+
+        async function getAdminToken() {
+            if (adminToken) return adminToken;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    adminToken = data.token;
+                    return adminToken;
+                } else {
+                    throw new Error('Impossible de se connecter en tant qu\'admin');
+                }
+            } catch (error) {
+                console.error('Erreur de connexion admin:', error);
+                return null;
+            }
+        }
+
+        async function testGerantLogin() {
+            if (!selectedGerant) {
+                updateResults('❌ Aucun gérant sélectionné', false);
+                return;
+            }
+
+            updateResults(`🔄 Test de connexion pour ${selectedGerant.name}...`, false);
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: selectedGerant.email,
+                        password: selectedGerant.password
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    gerantToken = data.token;
+
+                    updateResults(
+                        `✅ Connexion réussie ! Rôle: ${data.user.role}, Nom: ${data.user.name}`,
+                        true,
+                        { email: selectedGerant.email, password: selectedGerant.password },
+                        data
+                    );
+                } else {
+                    const error = await response.json();
+                    updateResults(`❌ Erreur de connexion: ${error.message}`, false, null, error);
+                }
+            } catch (error) {
+                updateResults(`❌ Erreur réseau: ${error.message}`, false, null, null);
+            }
+        }
+
+        async function testGerantAPI() {
+            if (!gerantToken) {
+                updateResults('❌ Aucun token gérant disponible. Connectez-vous d\'abord.', false);
+                return;
+            }
+
+            updateResults('🔄 Test des API gérant en cours...', false);
+
+            const endpoints = [
+                { name: 'Employés', url: '/gerant/employees' },
+                { name: 'Statistiques', url: '/admin/dashboard/stats' },
+                { name: 'Commandes', url: '/admin/orders' },
+                { name: 'Menu', url: '/admin/menu' }
+            ];
+
+            let results = [];
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_URL}${endpoint.url}`, {
+                        headers: { 'Authorization': `Bearer ${gerantToken}` }
+                    });
+                    results.push(`${endpoint.name}: ${response.ok ? '✅ OK' : '❌ Erreur'}`);
+                } catch (error) {
+                    results.push(`${endpoint.name}: ❌ Erreur réseau`);
+                }
+            }
+
+            updateResults(
+                `✅ Tests API terminés:<br>${results.join('<br>')}`,
+                true,
+                { token: gerantToken },
+                { results }
+            );
+        }
+
+        function testGerantDashboard() {
+            updateResults('🔄 Ouverture du dashboard gérant...', false);
+
+            const newWindow = window.open('http://localhost:3000', '_blank');
+
+            if (newWindow) {
+                updateResults(
+                    `✅ Dashboard ouvert. Connectez-vous avec ${selectedGerant.email} / ${selectedGerant.password}`,
+                    true
+                );
+            } else {
+                updateResults('❌ Impossible d\'ouvrir le dashboard. Vérifiez que le popup n\'est pas bloqué.', false);
+            }
+        }
+
+        function loadGerants() {
+            const gerantsList = document.getElementById('gerants-list');
+            gerantsList.innerHTML = '';
+
+            gerants.forEach((gerant, index) => {
+                const card = document.createElement('div');
+                card.className = 'card gerant-card';
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h6 class="card-title">${gerant.name}</h6>
+                        <p class="card-text">
+                            <small class="text-muted">${gerant.email}</small>
+                        </p>
+                        <button class="btn btn-test" onclick="selectGerant(gerants[${index}])">
+                            Sélectionner
+                        </button>
+                    </div>
+                `;
+                gerantsList.appendChild(card);
+            });
+        }
+
+        // Initialisation
+        window.onload = function() {
+            loadGerants();
+            updateResults('🎯 Page de test chargée. Sélectionnez un gérant pour commencer !', true);
+        };
+    </script>
+</body>
+</html>

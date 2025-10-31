@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Diagnostic Complet - Mon Miam Miam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        .test-section {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        .test-section.error {
+            border-left-color: #f44336;
+        }
+        .test-section.warning {
+            border-left-color: #ff9800;
+        }
+        .test-section.success {
+            border-left-color: #4CAF50;
+        }
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+        .btn.danger {
+            background: #f44336;
+        }
+        .btn.warning {
+            background: #ff9800;
+        }
+        .result {
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.success { background: #4CAF50; }
+        .status.error { background: #f44336; }
+        .status.warning { background: #ff9800; }
+        .status.info { background: #2196F3; }
+        h1, h2, h3 { color: #fff; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Diagnostic Complet - Mon Miam Miam</h1>
+        <p>Test de tous les composants du système</p>
+
+        <div class="grid">
+            <div class="test-section">
+                <h3>🌐 Test de Connexion Backend</h3>
+                <button class="btn" onclick="testBackendConnection()">Tester Backend</button>
+                <div id="backendResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>🔐 Test d'Authentification</h3>
+                <button class="btn" onclick="testAuthentication()">Tester Auth</button>
+                <div id="authResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>🍽️ Test Menu API</h3>
+                <button class="btn" onclick="testMenuAPI()">Tester Menu</button>
+                <div id="menuResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>🎯 Test Promotions API</h3>
+                <button class="btn" onclick="testPromotionsAPI()">Tester Promotions</button>
+                <div id="promotionsResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>👥 Test Employés API</h3>
+                <button class="btn" onclick="testEmployeesAPI()">Tester Employés</button>
+                <div id="employeesResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>📊 Test Dashboard Admin</h3>
+                <button class="btn" onclick="testAdminDashboard()">Tester Dashboard</button>
+                <div id="dashboardResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>🎮 Test Mini-jeux</h3>
+                <button class="btn" onclick="testMiniGames()">Tester Jeux</button>
+                <div id="gamesResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>💾 Test Base de Données</h3>
+                <button class="btn" onclick="testDatabase()">Tester DB</button>
+                <div id="databaseResult" class="result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>🚀 Test Complet du Système</h3>
+            <button class="btn" onclick="runAllTests()">Lancer Tous les Tests</button>
+            <div id="allTestsResult" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Résumé des Tests</h3>
+            <div id="summaryResult" class="result">
+                Cliquez sur "Lancer Tous les Tests" pour voir le résumé
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let testResults = {};
+
+        async function testBackendConnection() {
+            const resultDiv = document.getElementById('backendResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/menus`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Backend connecté !\nPlats disponibles: ${data.length}`;
+                    testResults.backend = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Backend: ${response.status} ${response.statusText}`;
+                    testResults.backend = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur de connexion: ${error.message}`;
+                testResults.backend = 'error';
+            }
+        }
+
+        async function testAuthentication() {
+            const resultDiv = document.getElementById('authResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                // Test de connexion
+                const loginData = {
+                    email: 'admin@monmiammiam.com',
+                    password: 'password123'
+                };
+
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Authentification réussie !\nUtilisateur: ${data.user.name}\nRôle: ${data.user.role}`;
+                    testResults.auth = 'success';
+                } else {
+                    const error = await response.json();
+                    resultDiv.innerHTML = `❌ Erreur Auth: ${error.message || response.statusText}`;
+                    testResults.auth = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur de connexion: ${error.message}`;
+                testResults.auth = 'error';
+            }
+        }
+
+        async function testMenuAPI() {
+            const resultDiv = document.getElementById('menuResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/menus`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Menu API fonctionne !\nPlats: ${data.length}\nExemples: ${data.slice(0, 3).map(item => item.name).join(', ')}`;
+                    testResults.menu = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Menu: ${response.status}`;
+                    testResults.menu = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.menu = 'error';
+            }
+        }
+
+        async function testPromotionsAPI() {
+            const resultDiv = document.getElementById('promotionsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/promotions/active`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Promotions API fonctionne !\nPromotions actives: ${data.length}`;
+                    testResults.promotions = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Promotions: ${response.status}`;
+                    testResults.promotions = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.promotions = 'error';
+            }
+        }
+
+        async function testEmployeesAPI() {
+            const resultDiv = document.getElementById('employeesResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                // D'abord se connecter
+                const loginResponse = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    resultDiv.innerHTML = '❌ Impossible de se connecter pour tester les employés';
+                    testResults.employees = 'error';
+                    return;
+                }
+
+                const loginData = await loginResponse.json();
+                const token = loginData.token;
+
+                const response = await fetch(`${API_BASE}/admin/employees`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Employés API fonctionne !\nEmployés: ${data.employees.length}`;
+                    testResults.employees = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Employés: ${response.status}`;
+                    testResults.employees = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.employees = 'error';
+            }
+        }
+
+        async function testAdminDashboard() {
+            const resultDiv = document.getElementById('dashboardResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                // D'abord se connecter
+                const loginResponse = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    resultDiv.innerHTML = '❌ Impossible de se connecter pour tester le dashboard';
+                    testResults.dashboard = 'error';
+                    return;
+                }
+
+                const loginData = await loginResponse.json();
+                const token = loginData.token;
+
+                const response = await fetch(`${API_BASE}/admin/dashboard/stats`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Dashboard Admin fonctionne !\nRevenus: ${data.stats.revenue.current_month} F\nCommandes: ${data.stats.orders.current_month}`;
+                    testResults.dashboard = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Dashboard: ${response.status}`;
+                    testResults.dashboard = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.dashboard = 'error';
+            }
+        }
+
+        async function testMiniGames() {
+            const resultDiv = document.getElementById('gamesResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                // D'abord se connecter
+                const loginResponse = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    resultDiv.innerHTML = '❌ Impossible de se connecter pour tester les jeux';
+                    testResults.games = 'error';
+                    return;
+                }
+
+                const loginData = await loginResponse.json();
+                const token = loginData.token;
+
+                // Test spin wheel
+                const spinResponse = await fetch(`${API_BASE}/games/spin-wheel`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (spinResponse.ok) {
+                    const spinData = await spinResponse.json();
+                    resultDiv.innerHTML = `✅ Mini-jeux fonctionnent !\nSpin Wheel: ${spinData.success ? 'OK' : 'Erreur'}`;
+                    testResults.games = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Mini-jeux: ${spinResponse.status}`;
+                    testResults.games = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.games = 'error';
+            }
+        }
+
+        async function testDatabase() {
+            const resultDiv = document.getElementById('databaseResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test en cours...';
+
+            try {
+                // Test via l'API des menus (qui nécessite la DB)
+                const response = await fetch(`${API_BASE}/menus`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `✅ Base de données accessible !\nPlats en DB: ${data.length}`;
+                    testResults.database = 'success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur DB: ${response.status}`;
+                    testResults.database = 'error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                testResults.database = 'error';
+            }
+        }
+
+        async function runAllTests() {
+            const resultDiv = document.getElementById('allTestsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Lancement de tous les tests...\n\n';
+
+            const tests = [
+                { name: 'Backend', fn: testBackendConnection },
+                { name: 'Auth', fn: testAuthentication },
+                { name: 'Menu', fn: testMenuAPI },
+                { name: 'Promotions', fn: testPromotionsAPI },
+                { name: 'Employés', fn: testEmployeesAPI },
+                { name: 'Dashboard', fn: testAdminDashboard },
+                { name: 'Mini-jeux', fn: testMiniGames },
+                { name: 'Database', fn: testDatabase }
+            ];
+
+            for (const test of tests) {
+                resultDiv.innerHTML += `🔄 Test ${test.name}...\n`;
+                await test.fn();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            resultDiv.innerHTML += '\n✅ Tous les tests terminés !';
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryDiv = document.getElementById('summaryResult');
+            let summary = '📋 Résumé des Tests:\n\n';
+
+            const results = {
+                'Backend': testResults.backend || 'non testé',
+                'Authentification': testResults.auth || 'non testé',
+                'Menu API': testResults.menu || 'non testé',
+                'Promotions API': testResults.promotions || 'non testé',
+                'Employés API': testResults.employees || 'non testé',
+                'Dashboard Admin': testResults.dashboard || 'non testé',
+                'Mini-jeux': testResults.games || 'non testé',
+                'Base de données': testResults.database || 'non testé'
+            };
+
+            for (const [test, result] of Object.entries(results)) {
+                const status = result === 'success' ? '✅' : result === 'error' ? '❌' : '⏳';
+                summary += `${status} ${test}: ${result}\n`;
+            }
+
+            const successCount = Object.values(results).filter(r => r === 'success').length;
+            const totalCount = Object.values(results).length;
+
+            summary += `\n📊 Score: ${successCount}/${totalCount} tests réussis`;
+
+            if (successCount === totalCount) {
+                summary += '\n🎉 Tous les tests sont passés ! Le système fonctionne parfaitement.';
+            } else if (successCount > totalCount / 2) {
+                summary += '\n⚠️ La plupart des tests passent, mais il y a quelques problèmes.';
+            } else {
+                summary += '\n🚨 Beaucoup de tests échouent. Vérifiez la configuration.';
+            }
+
+            summaryDiv.innerHTML = summary;
+        }
+
+        // Auto-lancement des tests au chargement
+        window.onload = function() {
+            console.log('🔧 Diagnostic Complet chargé');
+            console.log('Cliquez sur "Lancer Tous les Tests" pour commencer');
+        };
+    </script>
+</body>
+</html>

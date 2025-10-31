@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard Fix</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+        button { background: #2196F3; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1976D2; }
+        .result { background: #f5f5f5; padding: 15px; border-radius: 4px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test Dashboard Fix</h1>
+
+    <div class="test">
+        <h3>1. Test de Connexion Admin</h3>
+        <button onclick="testAdminLogin()">Se connecter en tant qu'admin</button>
+        <div id="loginResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>2. Test API Dashboard avec Structure de Données</h3>
+        <button onclick="testDashboardStructure()">Tester Structure Dashboard</button>
+        <div id="structureResult" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h3>3. Test Frontend Dashboard</h3>
+        <button onclick="testFrontendDashboard()">Tester Frontend Dashboard</button>
+        <div id="frontendResult" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const FRONTEND_URL = 'http://localhost:3000';
+        let adminToken = null;
+
+        async function testAdminLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Connexion admin...';
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@monmiammiam.com',
+                        password: 'password123'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    adminToken = data.token;
+                    resultDiv.innerHTML = `✅ Connexion admin réussie !
+Utilisateur: ${data.user.name}
+Rôle: ${data.user.role}
+Token: ${adminToken ? 'Présent' : 'Manquant'}`;
+                    resultDiv.parentElement.className = 'test success';
+                } else {
+                    const error = await response.json();
+                    resultDiv.innerHTML = `❌ Erreur connexion: ${error.message}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testDashboardStructure() {
+            const resultDiv = document.getElementById('structureResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test structure dashboard...';
+
+            if (!adminToken) {
+                resultDiv.innerHTML = '❌ Veuillez d\'abord vous connecter';
+                resultDiv.parentElement.className = 'test error';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/dashboard/stats`, {
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const stats = data.stats;
+
+                    // Vérifier la structure des données
+                    const structureCheck = {
+                        'stats.revenue.current_month': stats.revenue && stats.revenue.current_month !== undefined,
+                        'stats.orders.current_month': stats.orders && stats.orders.current_month !== undefined,
+                        'stats.new_clients': stats.new_clients !== undefined,
+                        'stats.points_used': stats.points_used !== undefined,
+                        'stats.employees': Array.isArray(stats.employees),
+                        'stats.active_promotions': Array.isArray(stats.active_promotions)
+                    };
+
+                    let structureOk = true;
+                    let structureDetails = 'Structure des données:\n\n';
+
+                    for (const [key, exists] of Object.entries(structureCheck)) {
+                        structureDetails += `${exists ? '✅' : '❌'} ${key}: ${exists ? 'OK' : 'MANQUANT'}\n`;
+                        if (!exists) structureOk = false;
+                    }
+
+                    structureDetails += `\nDonnées réelles:\n`;
+                    structureDetails += `- Revenus: ${stats.revenue?.current_month || 'N/A'} F\n`;
+                    structureDetails += `- Commandes: ${stats.orders?.current_month || 'N/A'}\n`;
+                    structureDetails += `- Nouveaux clients: ${stats.new_clients || 'N/A'}\n`;
+                    structureDetails += `- Points utilisés: ${stats.points_used || 'N/A'}\n`;
+                    structureDetails += `- Employés: ${stats.employees?.length || 0}\n`;
+                    structureDetails += `- Promotions: ${stats.active_promotions?.length || 0}\n`;
+
+                    resultDiv.innerHTML = structureOk ?
+                        `✅ Structure des données correcte !\n\n${structureDetails}` :
+                        `❌ Structure des données incorrecte !\n\n${structureDetails}`;
+
+                    resultDiv.parentElement.className = structureOk ? 'test success' : 'test error';
+                } else {
+                    const error = await response.json();
+                    resultDiv.innerHTML = `❌ Erreur API: ${error.message}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        async function testFrontendDashboard() {
+            const resultDiv = document.getElementById('frontendResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '🔄 Test frontend dashboard...';
+
+            try {
+                const response = await fetch(FRONTEND_URL);
+                if (response.ok) {
+                    const html = await response.text();
+                    const hasReact = html.includes('react') || html.includes('React');
+
+                    resultDiv.innerHTML = `✅ Frontend accessible !
+URL: ${FRONTEND_URL}
+Status: ${response.status}
+React détecté: ${hasReact ? 'Oui' : 'Non'}
+Taille: ${html.length} caractères
+
+Pour tester le dashboard admin:
+1. Ouvrez http://localhost:3000
+2. Connectez-vous avec admin@monmiammiam.com / password123
+3. Allez dans le dashboard administrateur
+4. Vérifiez que les statistiques s'affichent sans erreur
+
+Les corrections appliquées:
+- Vérification de sécurité pour stats
+- Structure de données corrigée
+- Gestion d'erreur améliorée`;
+                    resultDiv.parentElement.className = 'test success';
+                } else {
+                    resultDiv.innerHTML = `❌ Erreur Frontend: ${response.status}`;
+                    resultDiv.parentElement.className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ Erreur: ${error.message}`;
+                resultDiv.parentElement.className = 'test error';
+            }
+        }
+
+        // Auto-test au chargement
+        window.onload = function() {
+            console.log('🔧 Test Dashboard Fix chargé');
+        };
+    </script>
+</body>
+</html>

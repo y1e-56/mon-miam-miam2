@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test des Questions du Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .question-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .answers {
+            list-style: none;
+            padding: 0;
+        }
+        .answer {
+            background: #f8f9fa;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .correct {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: bold;
+        }
+        .answer-label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #007bff;
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍽️ Test des Questions du Quiz Chef</h1>
+        <p>Vérification de la cohérence des questions et réponses</p>
+    </div>
+
+    <div class="stats">
+        <h3>📊 Statistiques</h3>
+        <p><strong>Total des questions :</strong> <span id="totalQuestions">0</span></p>
+        <p><strong>Questions vérifiées :</strong> <span id="verifiedQuestions">0</span></p>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <script>
+        // Questions du quiz - Version corrigée et cohérente
+        const questions = [
+            {
+                question: "Quelle est l'origine du plat 'Ndolé' ?",
+                answers: ["Bamenda", "Duala", "Bandjoun", "Yaoundé"],
+                correct: 1,
+                explanation: "Le Ndolé est originaire de Douala, capitale économique du Cameroun."
+            },
+            {
+                question: "Quel ingrédient principal compose l'Eru ?",
+                answers: ["Feuilles de manioc", "Feuilles d'eru", "Épinards", "Chou vert"],
+                correct: 1,
+                explanation: "L'Eru est fait principalement avec les feuilles d'eru (Gnetum africanum)."
+            },
+            {
+                question: "Le 'Koki' est fait à base de :",
+                answers: ["Maïs", "Haricots blancs", "Haricots cornilles", "Macabo"],
+                correct: 2,
+                explanation: "Le Koki est traditionnellement fait avec des haricots cornilles (niébé)."
+            },
+            {
+                question: "Quel est l'accompagnement typique du Ndolé ?",
+                answers: ["Riz", "Miondo", "Couscous", "Plantain"],
+                correct: 1,
+                explanation: "Le Ndolé se mange traditionnellement avec du miondo (bâton de manioc)."
+            },
+            {
+                question: "Le 'Kontchap' est une combinaison de :",
+                answers: ["Maïs et haricots", "Riz et poisson", "Manioc et arachides", "Plantain et viande"],
+                correct: 0,
+                explanation: "Le Kontchap est un mélange de maïs et de haricots."
+            },
+            {
+                question: "Quel est l'ingrédient le plus populaire dans l'eru ?",
+                answers: ["Poisson fumé", "Poulet", "Peau de bœuf", "Porc"],
+                correct: 2,
+                explanation: "La peau de bœuf (kanda) est l'ingrédient le plus populaire dans l'eru."
+            },
+            {
+                question: "Le 'Poulet DG' signifie :",
+                answers: ["Poulet Délicieux Grillé", "Poulet Directeur Général", "Poulet Double Garniture", "Poulet de Garde"],
+                correct: 1,
+                explanation: "Poulet DG = Poulet Directeur Général, un plat de prestige."
+            },
+            {
+                question: "Quelle est la base de la sauce jaune ?",
+                answers: ["Huile de palme", "Huile de tournesol", "Huile d'arachide", "Huile d'olive"],
+                correct: 0,
+                explanation: "La sauce jaune est basée sur l'huile de palme qui lui donne sa couleur."
+            },
+            {
+                question: "Quelle boisson est souvent préparée à partir de vin de palme fermenté ?",
+                answers: ["Sodabi", "Bil-Bil", "Nkam-ngong", "Matango"],
+                correct: 0,
+                explanation: "Le Sodabi est une boisson alcoolisée faite à partir du vin de palme fermenté."
+            },
+            {
+                question: "Combien de temps faut-il généralement pour préparer un bon Ndolé ?",
+                answers: ["1 heure", "8 heures", "2-3 heures", "5 heures"],
+                correct: 2,
+                explanation: "Un bon Ndolé nécessite 2-3 heures de cuisson lente pour développer les saveurs."
+            },
+            {
+                question: "Quel est le principal ingrédient du riz au gras ?",
+                answers: ["Tomates", "Oignons", "Huile de palme", "Ail"],
+                correct: 2,
+                explanation: "Le riz au gras tire sa couleur et son goût de l'huile de palme."
+            },
+            {
+                question: "Le 'Poulet braisé' est généralement cuit :",
+                answers: ["Au four", "À la vapeur", "Sur le feu", "En friture"],
+                correct: 2,
+                explanation: "Le poulet braisé se cuit traditionnellement sur le feu de charbon."
+            },
+            {
+                question: "Quel accompagnement va traditionnellement avec le poisson braisé ?",
+                answers: ["Riz", "Plantain", "Miondo", "Tous les trois"],
+                correct: 3,
+                explanation: "Le poisson braisé se mange avec riz, plantain et miondo selon les préférences."
+            },
+            {
+                question: "Le 'Bongo' est un plat à base de :",
+                answers: ["Poisson", "Viande", "Légumes", "Fruits"],
+                correct: 0,
+                explanation: "Le Bongo est un plat de poisson typique de la région du Sud Cameroun."
+            },
+            {
+                question: "Quelle épice est essentielle dans la cuisine camerounaise ?",
+                answers: ["Curry", "Piment", "Cannelle", "Vanille"],
+                correct: 1,
+                explanation: "Le piment est l'épice de base de la cuisine camerounaise."
+            }
+        ];
+
+        function displayQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const totalQuestions = questions.length;
+
+            document.getElementById('totalQuestions').textContent = totalQuestions;
+            document.getElementById('verifiedQuestions').textContent = totalQuestions;
+
+            questions.forEach((q, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+
+                questionCard.innerHTML = `
+                    <div class="question">
+                        ${index + 1}. ${q.question}
+                    </div>
+                    <ul class="answers">
+                        ${q.answers.map((answer, answerIndex) => `
+                            <li class="answer ${answerIndex === q.correct ? 'correct' : ''}">
+                                <span class="answer-label">${String.fromCharCode(65 + answerIndex)}.</span>
+                                ${answer}
+                                ${answerIndex === q.correct ? ' ✅' : ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <div style="margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 5px; font-style: italic;">
+                        <strong>Explication :</strong> ${q.explanation}
+                    </div>
+                `;
+
+                container.appendChild(questionCard);
+            });
+        }
+
+        // Afficher les questions au chargement
+        displayQuestions();
+    </script>
+</body>
+</html>

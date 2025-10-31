@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring, xml, sqlite, pdo_sqlite, bcmath
+          ini-values: memory_limit=2G
+
+      # Suppression de la ligne problématique : # - name:
+      - run: composer --version # Cette ligne est une étape sans nom, ce qui est valide si c'est juste pour exécuter une commande
+
+      - name: Install dependencies
+        run: composer install --no-progress --no-suggest --prefer-dist --optimize-autoloader
+
+      - name: Prepare environment for tests
+        run: |
+          # Prepare minimal .env for running tests with in-memory sqlite
+          php -r "file_put_contents('.env', 'APP_ENV=testing\nAPP_DEBUG=true\nDB_CONNECTION=sqlite\nDB_DATABASE=:memory:\nMAIL_MAILER=array\nQUEUE_CONNECTION=sync\n');"
+          php artisan key:generate --ansi --force
+
+      - name: Run the test suite
+        run: php artisan test --no-interaction --verbose
